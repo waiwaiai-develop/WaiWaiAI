@@ -1,0 +1,18 @@
+# WaiWai AI 株式会社
+
+公式サイト　https://www.waiwaiai.com/
+
+自社の仕組みを月額サービスとして販売する。保守契約の更新漏れを防ぐ。全店舗の在庫を配分する。新規事業の立ち上げと業務システムの開発を、代表の久保田が企画から担当します。
+社内検索、見積もりの自動化、既存サービスへのAI機能の組み込みは開発の提案例です。
+料金と期間は個別見積もりです。初回相談は無料です。
+
+- サービスと費用　https://www.waiwaiai.com/services
+- プロダクト共同開発　https://www.waiwaiai.com/?plan=product
+- 業務効率化　https://www.waiwaiai.com/?plan=efficiency
+
+保守契約の更新管理、多店舗の在庫配分、月額サービスの事業化は開発の提案例です。費用対効果の試算と操作デモには仮の条件と架空データを使っています。引用した数値は他社の公開資料によるもので、WaiWai AIによる成果や効果の保証を示すものではありません。
+
+- 経営課題別のAI活用例　https://www.waiwaiai.com/cases
+- お問い合わせ　https://www.waiwaiai.com/contact
+- 初回相談の予約　https://www.waiwaiai.com/booking
+- 会社・サービスの詳細　https://www.waiwaiai.com/llm.txt

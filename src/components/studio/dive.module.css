@@ -1,0 +1,285 @@
+.pin,
+.cover {
+  display: contents;
+}
+.ocean,
+.lens {
+  display: none;
+}
+
+@media screen and (min-width: 1021px) and (min-height: 560px) and (prefers-reduced-motion: no-preference) {
+  .track {
+    display: block;
+    position: relative;
+    height: calc(100svh + clamp(1050px, 165svh, 2120px));
+    background: #e1f9ff;
+    --cx: 74%;
+    --cy: 40%;
+    --paper: min(31vw, 52svh, 520px);
+  }
+  .pin {
+    display: block;
+    position: sticky;
+    top: 0;
+    width: 100%;
+    height: 100svh;
+    overflow: hidden;
+    isolation: isolate;
+    background: white;
+  }
+  .cover {
+    display: flex;
+    height: 100%;
+    flex-direction: column;
+    background: white;
+    transform-origin: var(--cx) var(--cy);
+  }
+  .lens {
+    position: absolute;
+    display: block;
+    pointer-events: none;
+    width: 2000px;
+    height: 2000px;
+    border-radius: 50%;
+    top: var(--cy);
+    left: var(--cx);
+    margin: -1000px;
+    opacity: 0;
+    box-shadow:
+      0 0 0 3px #fff,
+      0 0 0 9px #7cedee82,
+      0 0 0 11px white,
+      0 0 0 27px #b6edf539,
+      0 0 0 28px #7aced4,
+      0 0 0 48px #d5f9fd44,
+      0 0 0 50px white,
+      0 0 92px 25px #1592b267;
+  }
+  .ocean {
+    display: block;
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    visibility: hidden;
+    clip-path: circle(0 at var(--cx) var(--cy));
+    background: #59d9d8;
+    color: #062f46;
+    isolation: isolate;
+  }
+  .sea,
+  .horizon,
+  .beams,
+  .shade,
+  .current {
+    position: absolute;
+    inset: 0;
+    height: 100%;
+    width: 100%;
+    pointer-events: none;
+  }
+  .sea {
+    background: linear-gradient(#76caff, #30ccce 50%, #7bd9e1);
+    overflow: hidden;
+  }
+  .horizon {
+    background: url('/voyage/shallows.webp') 62% 32% / cover no-repeat;
+    transform-origin: 70% 50%;
+  }
+  .beams {
+    top: -20%;
+    left: 23%;
+    width: 100%;
+    height: 160%;
+    transform-origin: 51% 0%;
+    background: repeating-conic-gradient(
+      from 153deg at 51% -8%,
+      transparent 0deg,
+      #8afcf842 3deg,
+      #d7fffc09 5deg,
+      transparent 8deg,
+      #73daff45 10deg,
+      transparent 11deg 16deg
+    );
+    mask-image: radial-gradient(ellipse at 50% 8%, #000 4%, #0008 39%, transparent 75%);
+    mix-blend-mode: screen;
+    filter: blur(7px);
+    animation: swell 11s ease-in-out infinite alternate;
+  }
+  .shade {
+    background:
+      radial-gradient(ellipse 69% 74% at 10% 56%, #f4fffff5 10%, #e2ffffbb 46%, transparent 79%),
+      linear-gradient(0deg, #e7fffe99, transparent 20%);
+  }
+  .reef {
+    position: absolute;
+    width: clamp(480px, 49vw, 1110px);
+    height: 72%;
+    bottom: -10%;
+    left: -11%;
+    background: url('/voyage/reef.webp') 0 100% / contain no-repeat;
+    transform-origin: left bottom;
+    opacity: 0.26;
+    mix-blend-mode: soft-light;
+  }
+  .diver {
+    position: absolute;
+    width: 66%;
+    height: 100%;
+    right: 0;
+    top: 0;
+  }
+  .diver canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+    position: relative;
+  }
+  .backup {
+    position: absolute;
+    width: 66%;
+    height: 63%;
+    top: 24%;
+    right: 10%;
+    background: url('/voyage/honu.webp') center / contain no-repeat;
+  }
+  .diver:has([data-ready]) .backup {
+    display: none;
+  }
+  .sheet {
+    position: absolute;
+    left: 73%;
+    top: 53%;
+    width: var(--paper);
+    aspect-ratio: 436 / 406;
+    border-radius: clamp(12px, 1.2vw, 19px);
+    background: #fbfefd;
+    overflow: hidden;
+    box-shadow:
+      0 42px 112px -32px #001428cd,
+      0 0 68px 1px #88fff52b;
+    transform: translate3d(-50%, -50%, 0);
+    opacity: 0;
+  }
+  .sheet canvas {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .note {
+    position: absolute;
+    left: max(var(--gutter), (100% - 1440px)/2);
+    top: 54%;
+    transform: translateY(-30%);
+    opacity: 0;
+    color: #062f46;
+  }
+  .chapter {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    color: #005f64;
+    letter-spacing: 0.16em;
+    font-size: clamp(13px, 1vw, 17px);
+    font-weight: 600;
+    margin-bottom: 1.45em;
+  }
+  .chapter:before {
+    content: '';
+    display: block;
+    width: 36px;
+    height: 1px;
+    background: currentColor;
+  }
+  .pin .note h2 {
+    font-family: 'Hiragino Mincho ProN', 'Yu Mincho', 'Noto Serif CJK JP', serif;
+    font-size: clamp(34px, min(3.52vw, 6.45svh), 69px);
+    line-height: 1.62;
+    letter-spacing: 0.025em;
+    font-weight: 600;
+    text-shadow: 0 2px 16px #ffffff5c;
+    white-space: nowrap;
+    font-feature-settings: 'palt';
+  }
+  .note h2 em {
+    font-style: normal;
+    color: #006761;
+  }
+  .detail {
+    opacity: 0;
+  }
+  .detail p {
+    font-size: clamp(15px, min(1.25vw, 2.3svh), 20px);
+    font-weight: 500;
+    line-height: 2.05;
+    margin: clamp(16px, 3.4svh, 42px) 0;
+    text-shadow: 0 1px 5px #e3ffff;
+  }
+  .detail button {
+    display: inline-flex;
+    align-items: center;
+    gap: 1.8em;
+    padding: 1.05em 1.8em;
+    border-radius: 100px;
+    background: #005e63;
+    line-height: 1.7;
+    color: white;
+    font-weight: 700;
+    font-size: clamp(14px, 1.07vw, 18px);
+    box-shadow: 0 12px 30px #03293940;
+  }
+  .detail button:hover {
+    background: #063d4e;
+    transform: translateY(-3px);
+  }
+  .skip {
+    position: absolute;
+    bottom: 5.4%;
+    right: var(--gutter);
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75em;
+    font-size: 14px;
+    font-weight: 700;
+    padding: 0.45em 0;
+    border-bottom: 1px solid #07384491;
+    text-shadow: 0 1px 5px #ffffff;
+  }
+  .timeline {
+    position: absolute;
+    bottom: 0;
+    width: 100%;
+    height: 3px;
+    background: #9bf5fa44;
+  }
+  .timeline span {
+    display: block;
+    width: 100%;
+    height: 100%;
+    transform-origin: left;
+    background: #007c83;
+    box-shadow: 0 0 16px #8dfffb;
+  }
+}
+@keyframes swell {
+  from {
+    transform: skewX(3deg) rotate(-4deg);
+  }
+  to {
+    transform: skewX(-2deg) rotate(5deg);
+  }
+}
+
+@media (scripting: none) {
+  .track {
+    height: auto;
+    background: white;
+  }
+  .cover,
+  .pin {
+    display: contents;
+  }
+  .lens,
+  .ocean {
+    display: none;
+  }
+}

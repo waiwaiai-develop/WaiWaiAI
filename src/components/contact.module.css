@@ -1,0 +1,241 @@
+.contact {
+  color: #09353b;
+  background: #f7f8ef;
+  padding: 78px 0 0;
+  font:
+    400 15px/1.85 var(--font-noto-sans-jp),
+    sans-serif;
+}
+.inner {
+  min-height: calc(100svh - 78px);
+  display: grid;
+  grid-template-columns: 42% minmax(0, 1fr);
+  gap: 6%;
+  padding-right: max(6%, (100% - 1220px)/2);
+  align-items: start;
+  scroll-margin-top: 78px;
+}
+.intro {
+  background:
+    linear-gradient(165deg, #001e2999 15%, #002931de 70%),
+    url('/voyage/breeze.webp') 40% 50% / cover;
+  padding: clamp(54px, 7vw, 120px) 9% 60px max(12%, (100vw - 1220px)/2);
+  color: #fffdf6;
+  align-self: stretch;
+}
+.label {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  color: #ffdb9f;
+  font: 600 13px/1.5 var(--font-plus-jakarta);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+.intro h1 {
+  font:
+    600 clamp(24px, 2.65vw, 45px)/1.55 'Yu Mincho',
+    'Hiragino Mincho ProN',
+    serif;
+  line-break: strict;
+  text-wrap: balance;
+  margin: 0.6em 0;
+  letter-spacing: 0.045em;
+}
+.intro p:not(.label) {
+  max-width: 28em;
+  line-height: 2.1;
+  margin-bottom: 1em;
+}
+.intro a {
+  display: inline-flex;
+  gap: 1.4em;
+  align-items: center;
+  min-height: 48px;
+  border-bottom: 1px solid #fdd89fac;
+  margin-top: 1.6em;
+  color: #ffdb9f;
+  font-weight: 600;
+}
+.intro a:hover {
+  color: white;
+}
+.intro small {
+  display: block;
+  margin-top: 0.9em;
+  font-size: 13px;
+}
+.inner form {
+  --line: 1px solid #6785807a;
+  --aqua: #086156;
+  --sun: #063939;
+  padding-block: clamp(36px, 4.4vw, 80px);
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px 20px;
+}
+.inner form > * {
+  grid-column: 1/-1;
+}
+.inner form .pair {
+  grid-column: auto;
+}
+.inner form fieldset {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+  min-width: 0;
+}
+.inner form label {
+  font-weight: 500;
+}
+.inner form :is(input, select, textarea) {
+  color-scheme: light;
+  color: #0a3638;
+  background: #ffffffcc;
+  border-radius: 6px;
+  padding: 0.7em;
+  min-width: 0;
+  font-size: 16px;
+  font-weight: 400;
+}
+.inner form option {
+  background: white;
+}
+.inner form a {
+  color: var(--aqua);
+}
+.inner form :focus-visible {
+  outline: 2px solid #086156;
+  outline-offset: 3px;
+}
+.inner form button[type='submit'] {
+  background: #063939;
+  color: #fffdf6;
+  font-weight: 600;
+  margin: 0;
+  font-size: 15px;
+  cursor: pointer;
+}
+.inner form button[type='submit']:hover {
+  background: #086156;
+}
+.inner form button:disabled {
+  opacity: 0.7;
+  cursor: wait;
+}
+.inner small {
+  font-size: 13px;
+}
+.inner [role='alert'] {
+  color: #923e1d;
+}
+@media (max-width: 960px) {
+  .inner {
+    grid-template-columns: 36% minmax(0, 1fr);
+    gap: 4%;
+    padding-right: 4%;
+  }
+  .inner form .pair {
+    grid-column: 1/-1;
+  }
+  .inner form fieldset {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 720px) {
+  .contact {
+    padding-top: 58px;
+  }
+  .inner {
+    display: block;
+    padding: 0;
+    scroll-margin-top: 58px;
+  }
+  .intro {
+    padding: 34px 6vw 30px;
+    background-position: 50% 44%;
+  }
+  .intro h1 {
+    font-size: clamp(22px, 6.6vw, 32px);
+    letter-spacing: 0.02em;
+    margin: 0.5em 0 0.4em;
+  }
+  .intro p:not(.label) {
+    font-size: 14px;
+    line-height: 1.8;
+    margin-bottom: 0.5em;
+  }
+  .intro a {
+    margin: 0;
+    min-height: 42px;
+    font-size: 14px;
+  }
+  .intro small {
+    font-size: 12px;
+    margin-top: 0.4em;
+  }
+  .inner form {
+    padding: 26px 6vw 48px;
+  }
+  .inner form button[type='submit'] {
+    width: 100%;
+    justify-content: center;
+  }
+}
+.more summary {
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 500;
+}
+.more label {
+  margin-top: 12px;
+}
+.more fieldset {
+  border: none;
+}
+.more select {
+  min-width: 0;
+}
+.examples {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0.3em 0;
+}
+.examples button {
+  padding: 6px 12px;
+  background: #e5f5f3;
+  border-radius: 24px;
+  color: #006961;
+  font-size: 13px;
+  line-height: 1.5;
+  font-weight: 600;
+  cursor: pointer;
+}
+.examples button[aria-pressed='true'],
+.examples button:hover {
+  background: #086c6a;
+  color: white;
+}
+.inner form :is(input, textarea)::placeholder {
+  color: #566f7e;
+  opacity: 1;
+}
+@media (max-width: 480px) {
+  .examples button {
+    font-size: 12px;
+    padding: 6px 9px;
+  }
+}
+.message {
+  display: grid;
+  gap: 0.4em;
+  min-width: 0;
+}
+.message .append {
+  font-size: 13px;
+  text-decoration: underline;
+  justify-self: start;
+  line-height: 1.6;
+}

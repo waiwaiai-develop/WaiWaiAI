@@ -1,0 +1,733 @@
+.gallery {
+  position: relative;
+  isolation: isolate;
+  background: #f1faf9;
+  color: #092e47;
+  padding: clamp(48px, 5.1vw, 88px) 0 clamp(64px, 6.3vw, 112px);
+}
+.gallery:before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(105deg, #f3fbfa 5%, #f3fbfa 41%, #f2fcf6d4 51%, transparent 75%),
+    linear-gradient(#f1faf9 0%, #e7f8f5e3 22%, #e3f4ef30 59%, #00445336),
+    url('/voyage/waikiki-day.webp') center 60% / cover;
+}
+.inner {
+  width: min(calc(100% - var(--gutter) * 2), var(--max));
+  margin: auto;
+}
+.eyebrow,
+.intro,
+.intro a,
+.choices button,
+.next button,
+.topline,
+.reference div,
+.reference a,
+.meta,
+.meta span,
+.total,
+.flag,
+.screen button,
+.content h4 {
+  display: flex;
+  align-items: center;
+}
+.eyebrow {
+  color: #007570;
+  font-size: 14px;
+  font-weight: 700;
+  gap: 10px;
+  letter-spacing: 0.075em;
+}
+.intro,
+.topline,
+.reference div,
+.meta {
+  justify-content: space-between;
+}
+.intro a,
+.reference a {
+  font-weight: 700;
+  gap: 6px;
+  color: #006766;
+  border-bottom: 1px solid #08766b66;
+}
+.intro a {
+  font-size: 14px;
+}
+.gallery .intro h2 {
+  font-size: clamp(28px, 2.64vw, 44px);
+  letter-spacing: -0.025em;
+  margin-top: 8px;
+}
+.choices {
+  margin: clamp(24px, 2.6vw, 43px) 0 clamp(36px, 3.4vw, 65px);
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  border-bottom: 1px solid #49747e54;
+}
+.choices button {
+  padding: 14px 0;
+  gap: 10px;
+  justify-content: center;
+  font-weight: 700;
+  letter-spacing: 0.035em;
+  font-size: clamp(14px, 1.14vw, 19px);
+  line-height: 1.6;
+  color: #284b5b;
+  position: relative;
+}
+.choices button:after {
+  content: '';
+  position: absolute;
+  bottom: -1px;
+  height: 3px;
+  inset-inline: 0;
+  transform: scaleX(0);
+  background: #008579;
+  transition: transform 0.28s;
+}
+.choices button[aria-pressed='true'],
+.choices button:hover {
+  color: #006960;
+  background: #e2f5f0b5;
+}
+.choices button[aria-pressed='true']:after {
+  transform: scaleX(1);
+}
+.stage {
+  display: grid;
+  grid-template-columns: 43% 48%;
+  justify-content: space-between;
+  align-items: center;
+  grid-template-rows: auto auto;
+  row-gap: 24px;
+}
+.description {
+  align-self: end;
+}
+.description p {
+  margin-top: 16px;
+  line-height: 1.95;
+  color: #304e5c;
+  font-size: clamp(15px, 1.07vw, 17px);
+}
+.gallery .description h3 {
+  font-size: clamp(28px, 2.67vw, 45px);
+  font-feature-settings: 'palt';
+  letter-spacing: 0.018em;
+  line-height: 1.48;
+}
+.next {
+  align-self: start;
+}
+.next button {
+  margin-top: 26px;
+  min-height: 56px;
+  border-radius: 36px;
+  padding: 12px 27px;
+  justify-content: center;
+  gap: 22px;
+  color: #fff;
+  background: #007974;
+  font-size: 15px;
+  font-weight: 700;
+  box-shadow: 0 9px 21px #05576220;
+}
+.next button:hover {
+  background: #06585e;
+}
+.reference {
+  border-left: 3px solid #89bfb6;
+  background: #ffffffad;
+  color: #365260;
+  padding: 12px 18px;
+  font-size: 13px;
+  line-height: 1.73;
+  letter-spacing: 0.018em;
+}
+.reference b {
+  font-size: 13px;
+  color: #123b50;
+}
+.reference div {
+  margin-bottom: 6px;
+}
+.reference a {
+  font-size: 12px;
+}
+.screen {
+  grid-column: 2;
+  grid-row: 1/3;
+  position: relative;
+  padding: 0 clamp(22px, 2.48vw, 40px) 26px;
+  background: linear-gradient(142deg, #fff 32%, #f3fafb 115%);
+  border: 1px solid white;
+  border-radius: 24px;
+  box-shadow:
+    0 0 0 7px #fff6,
+    0 28px 65px -12px #022e4763;
+  font-variant-numeric: tabular-nums;
+  font-size: clamp(13px, 1vw, 16px);
+  line-height: 1.6;
+  letter-spacing: 0;
+}
+.topline {
+  border-bottom: 1px solid #dce8ea;
+  min-height: 62px;
+  font-size: 1.1em;
+}
+.topline strong {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+.topline strong:before {
+  content: '';
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 4px #dcf5ee;
+  background: #009981;
+}
+.topline span {
+  font-size: 12px;
+  color: #4e6a77;
+}
+.content {
+  padding-block: 20px;
+  min-height: clamp(290px, 22vw, 337px);
+}
+.meta {
+  color: #527082;
+  font-size: 0.95em;
+  font-weight: 600;
+  margin-bottom: 14px;
+}
+.meta span {
+  gap: 5px;
+}
+.numbers {
+  display: flex;
+  gap: 8%;
+}
+.numbers > div {
+  width: 46%;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 6%;
+  align-items: baseline;
+}
+.numbers span {
+  width: 100%;
+  color: #385262;
+  font-weight: 600;
+}
+.numbers span:before {
+  content: '';
+  display: inline-block;
+  background: var(--series);
+  width: 9px;
+  height: 9px;
+  border-radius: 2px;
+  margin-right: 6px;
+}
+.numbers div:first-child {
+  --series: #007971;
+}
+.numbers div:last-child {
+  --series: #be4a20;
+}
+.numbers strong,
+.total strong {
+  font-size: clamp(24px, 2.34vw, 38px);
+  line-height: 1.26;
+  letter-spacing: -0.035em;
+}
+.numbers small,
+.total small {
+  font-size: 13px;
+  margin-left: 3px;
+  letter-spacing: 0;
+}
+.numbers em {
+  color: var(--series);
+  font-size: 0.95em;
+  font-weight: 700;
+  font-style: normal;
+}
+.chart {
+  margin: 22px auto 0;
+}
+.chart svg {
+  width: 100%;
+  height: clamp(85px, 7.6vw, 124px);
+  overflow: visible;
+}
+.chart > div,
+.breakdown p {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.chart > div,
+.bars span {
+  font-size: 12px;
+  color: #54717e;
+}
+.trace {
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 3;
+}
+.breakdown {
+  margin-top: 14px;
+}
+.breakdown p {
+  line-height: 2.35;
+  border-bottom: 1px dashed #b8cfd3;
+}
+.breakdown p:last-child {
+  border: none;
+  color: #ae431d;
+  font-weight: 700;
+}
+.screen button {
+  width: 100%;
+  border: 1px solid #a2d8d0;
+  border-radius: 12px;
+  color: #006560;
+  min-height: 48px;
+  background: #e1f4ef;
+  justify-content: center;
+  gap: 12px;
+  font-size: 14px;
+  font-weight: 700;
+}
+.screen button:hover {
+  background: #ceeee6;
+}
+.content h4 {
+  font-weight: 700;
+  font-size: 1.28em;
+  letter-spacing: 0;
+  gap: 9px;
+}
+.content blockquote {
+  padding: 16px 18px;
+  background: #edf4f7;
+  border-radius: 3px 14px 14px 14px;
+  font-size: 1.04em;
+  line-height: 1.95;
+  margin: 18px 0;
+  color: #244357;
+}
+.memo p {
+  padding: 10px 0;
+  border-bottom: 1px solid #deeaed;
+}
+.memo b {
+  margin-right: 14px;
+  color: #007772;
+}
+.caption,
+.flag {
+  margin-top: 15px;
+  line-height: 1.65;
+  color: #415f70;
+  font-size: 0.95em;
+}
+.flag {
+  gap: 9px;
+  font-weight: 600;
+  color: #a34b21;
+}
+.flag svg {
+  flex: none;
+}
+.total {
+  gap: 14px;
+}
+.total span {
+  font-size: 0.92em;
+  background: #eff5f5;
+  border-radius: 8px;
+  padding: 5px 10px;
+  color: #385765;
+}
+.bars {
+  display: flex;
+  justify-content: space-around;
+  gap: 5%;
+  align-items: end;
+  margin-top: 14px;
+}
+.bars > div {
+  display: grid;
+  gap: 3px;
+  text-align: center;
+  width: 15%;
+}
+.bars i {
+  display: block;
+  background: linear-gradient(#029381, #9ae1d8);
+  border-radius: 6px 6px 2px 2px;
+}
+.thread {
+  display: grid;
+  gap: 18px;
+  margin-top: 24px;
+}
+.thread p {
+  border-radius: 14px 14px 14px 0;
+  background: #eaf2f5;
+  padding: 14px 17px;
+  max-width: 85%;
+  line-height: 1.75;
+}
+.thread > p {
+  justify-self: end;
+  background: #006a6a;
+  color: white;
+  border-radius: 14px 14px 0 14px;
+}
+.thread > div {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.coffee {
+  display: flex;
+  align-items: center;
+  gap: 5%;
+  margin-top: 26px;
+}
+.coffee svg {
+  width: 32%;
+  flex: none;
+  transform: rotate(-7deg);
+  filter: drop-shadow(2px 10px 6px #13455c24);
+}
+.coffee p {
+  margin-block: 12px;
+  line-height: 1.8;
+}
+.coffee b {
+  color: #007570;
+  font-size: 0.94em;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .description,
+  .next,
+  .screen {
+    animation: appear 0.45s ease-out both;
+  }
+  .trace {
+    stroke-dasharray: 1;
+    animation: reveal 0.83s ease-out both;
+  }
+  .bars i {
+    transition: height 0.35s;
+  }
+  @keyframes reveal {
+    from {
+      stroke-dashoffset: 1;
+    }
+  }
+  @keyframes appear {
+    from {
+      opacity: 0;
+      transform: translateY(9px);
+    }
+  }
+}
+@media (max-width: 1050px) {
+  .stage {
+    grid-template-columns: 44% 49%;
+    gap: 17px 0;
+  }
+  .choices button {
+    gap: 6px;
+  }
+  .gallery .description h3 {
+    font-size: 2.95vw;
+  }
+  .description p {
+    font-size: 14px;
+  }
+  .content {
+    min-height: 290px;
+  }
+  .next button {
+    min-height: 50px;
+    gap: 12px;
+    font-size: 14px;
+    padding-inline: 21px;
+  }
+  .numbers > div {
+    gap: 2px 4%;
+  }
+  .numbers em {
+    font-size: 11px;
+  }
+  .numbers {
+    gap: 4%;
+  }
+  .numbers > div {
+    width: 48%;
+  }
+}
+@media (max-width: 850px) {
+  .choices button {
+    font-size: 13px;
+  }
+  .choices button svg {
+    width: 16px;
+  }
+  .reference {
+    padding: 11px 12px;
+  }
+  .screen {
+    padding-inline: 16px;
+  }
+  .numbers strong {
+    font-size: 21px;
+  }
+  .meta,
+  .topline span {
+    font-size: 12px;
+  }
+  .intro a {
+    font-size: 13px;
+  }
+  .gallery .intro h2 {
+    font-size: 25px;
+  }
+  .content {
+    min-height: 300px;
+  }
+}
+@media (max-width: 720px) {
+  .gallery {
+    padding: 40px 0;
+  }
+  .gallery:before {
+    background:
+      linear-gradient(#f3fbfa 29%, #eaf7f7b3 42%, #eaf7f719 62%, #e6f6f5e8 78%, #e6f6f5 93%),
+      url('/voyage/waikiki-day.webp') center/cover;
+  }
+  .inner {
+    max-width: 530px;
+    position: relative;
+    padding-bottom: 52px;
+  }
+  .intro a {
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    white-space: nowrap;
+  }
+  .gallery .intro h2 {
+    font-size: clamp(20px, 5.82vw, 31px);
+    font-feature-settings: 'palt';
+  }
+  .eyebrow {
+    font-size: 12px;
+  }
+  .choices {
+    grid-template-columns: repeat(3, 1fr);
+    margin: 20px 0 23px;
+    border-top: 1px solid #49747e42;
+  }
+  .choices button {
+    min-height: 46px;
+    padding: 9px 0;
+    gap: 5px;
+    letter-spacing: 0;
+  }
+  .choices button:nth-child(-n + 3) {
+    border-bottom: 1px solid #49747e36;
+  }
+  .stage {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 22px;
+  }
+  .description,
+  .next {
+    align-self: stretch;
+  }
+  .description p {
+    margin-top: 9px;
+    line-height: 1.8;
+  }
+  .gallery .description h3 {
+    font-size: clamp(22px, 6vw, 30px);
+  }
+  .screen {
+    padding: 0 5% 17px;
+    border-radius: 17px;
+    margin: 0 2px;
+    box-shadow:
+      0 0 0 4px #fff7,
+      0 15px 38px -12px #022e4763;
+  }
+  .topline {
+    min-height: 46px;
+    font-size: 14px;
+  }
+  .topline span {
+    font-size: 11px;
+  }
+  .content {
+    padding-block: 14px;
+    min-height: 248px;
+  }
+  .meta {
+    margin-bottom: 9px;
+  }
+  .content h4 {
+    font-size: 15px;
+  }
+  .content blockquote,
+  .thread p {
+    margin: 12px 0 0;
+    padding: 11px 12px;
+    line-height: 1.7;
+  }
+  .thread {
+    gap: 4px;
+    margin-top: 8px;
+  }
+  .chart {
+    margin-top: 14px;
+  }
+  .chart svg {
+    height: 88px;
+  }
+  .numbers strong,
+  .total strong {
+    font-size: clamp(20px, 5.55vw, 28px);
+  }
+  .numbers small {
+    font-size: 11px;
+  }
+  .bars {
+    margin-top: 7px;
+  }
+  .bars b {
+    font-size: 12px;
+  }
+  .flag,
+  .caption {
+    margin-top: 12px;
+  }
+  .screen button {
+    font-size: 13px;
+    min-height: 44px;
+  }
+  .coffee {
+    margin-top: 13px;
+  }
+  .next button {
+    margin: 18px auto 0;
+    width: 100%;
+  }
+  .reference {
+    font-size: 12px;
+    background: #fdfefeeb;
+  }
+  .breakdown p {
+    line-height: 2.15;
+  }
+}
+@media (max-width: 375px) {
+  .choices button {
+    font-size: 12px;
+    gap: 4px;
+  }
+  .choices button svg {
+    width: 14px;
+  }
+  .screen {
+    padding-inline: 12px;
+  }
+  .numbers em {
+    font-size: 10px;
+  }
+  .numbers strong {
+    font-size: 19px;
+  }
+  .reference a {
+    font-size: 11px;
+  }
+}
+@media (min-width: 721px) and (max-height: 860px) {
+  .gallery {
+    padding-block: clamp(25px, 4svh, 36px) 54px;
+  }
+  .gallery .intro h2 {
+    font-size: clamp(25px, 2.4vw, 34px);
+    margin-top: 3px;
+  }
+  .choices {
+    margin: 17px 0 30px;
+  }
+  .choices button {
+    padding: 11px 0;
+  }
+  .stage {
+    row-gap: 15px;
+  }
+  .gallery .description h3 {
+    font-size: clamp(26px, min(2.62vw, 4.3svh), 37px);
+  }
+  .description p {
+    line-height: 1.86;
+    margin-top: 12px;
+  }
+  .next button {
+    min-height: 50px;
+    margin-top: 19px;
+  }
+  .screen {
+    padding-bottom: 20px;
+  }
+  .topline {
+    min-height: 53px;
+  }
+  .content {
+    min-height: 265px;
+    padding-block: 15px;
+  }
+  .chart svg {
+    height: 90px;
+  }
+}
+@media (min-width: 721px) and (max-height: 675px) {
+  .gallery {
+    padding-top: 16px;
+  }
+  .choices {
+    margin: 12px 0 23px;
+  }
+  .eyebrow {
+    display: none;
+  }
+  .choices button {
+    padding-block: 9px;
+  }
+  .description p,
+  .reference p {
+    line-height: 1.7;
+  }
+  .next button {
+    margin-top: 14px;
+  }
+}

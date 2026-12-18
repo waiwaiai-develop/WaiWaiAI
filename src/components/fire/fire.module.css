@@ -1,0 +1,207 @@
+.strip,
+.full {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  color: white;
+  background: #1b1123;
+  container-type: size;
+  width: 100%;
+}
+.strip {
+  height: min(54vw, calc(100svh - 76px));
+}
+.full {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  pointer-events: auto;
+}
+.scene,
+.scene::after,
+.panorama {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.scene::after {
+  content: '';
+  background: linear-gradient(transparent 79%, #1a091646 89%, #130b1dcb 100%);
+}
+.full .scene::after {
+  background: linear-gradient(#08132ccc, transparent 23%, transparent 76%, #130b1dd9 100%);
+}
+.panorama {
+  --sunset: url('/voyage/twilight.webp');
+  background: center center / 100% 100% no-repeat;
+  left: 50%;
+  top: 50%;
+  width: max(100%, 146cqh);
+  height: 100%;
+  transform: translate(-50%, -50%);
+  --floor: 84%;
+}
+[data-near='true'] .panorama {
+  background-image: var(--sunset);
+}
+.player {
+  display: block;
+  position: absolute;
+  width: min(94cqh, 55cqw);
+  aspect-ratio: 360 / 418;
+  height: auto;
+  left: 50%;
+  top: var(--floor);
+  transform: translate(-50%, -72.249%);
+  mask-image: linear-gradient(black 80%, transparent);
+}
+.first,
+.second {
+  position: absolute;
+  top: 76%;
+  left: 8%;
+  width: 15%;
+  aspect-ratio: 1;
+  background: radial-gradient(closest-side, #ffb3367d, #ff571a52 18%, transparent);
+  transform: translate(-50%, -50%);
+  mix-blend-mode: screen;
+}
+.second {
+  left: 92%;
+  top: 80%;
+}
+[data-playing='true'] .panorama i {
+  animation: lantern 1.4s infinite alternate ease-in-out;
+}
+[data-playing='true'] .panorama .second {
+  animation-delay: -0.43s;
+}
+@keyframes lantern {
+  0%,
+  56%,
+  86% {
+    opacity: 0.34;
+  }
+  18%,
+  64%,
+  100% {
+    opacity: 0.9;
+  }
+}
+.caption {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  left: 5%;
+  right: 5%;
+  bottom: max(16px, 4cqh);
+  text-shadow: 0 1px 5px #1b0a18ad;
+}
+.caption span {
+  display: flex;
+  align-items: center;
+  gap: 1.35em;
+  font-size: clamp(10px, 1cqw, 14px);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.19em;
+  line-height: 1;
+}
+.caption i {
+  height: 1px;
+  width: 3.6em;
+  background: #ffdfb1;
+}
+.caption button {
+  display: grid;
+  place-items: center;
+  color: white;
+  border: 1px solid #ffebd594;
+  background-color: #28122463;
+  border-radius: 50%;
+  width: 46px;
+  height: 46px;
+  cursor: pointer;
+}
+.caption button:hover {
+  background: #2d0e25c9;
+}
+.caption button:focus-visible {
+  outline: 2px solid white;
+  outline-offset: 3px;
+}
+.full .caption {
+  justify-content: center;
+  gap: 26px;
+  bottom: max(22px, 5cqh);
+}
+@media (max-width: 900px) and (orientation: portrait) {
+  .strip {
+    height: min(162vw, calc(100svh - 66px));
+  }
+}
+@container (aspect-ratio > 23/10) {
+  .panorama {
+    height: 122%;
+    top: 44%;
+  }
+  .player {
+    width: 96cqh;
+  }
+}
+@container (aspect-ratio < 13/10) {
+  .panorama {
+    width: 100%;
+    height: max(100%, 130cqw);
+    top: 54%;
+    transform: translate(-50%, -54%);
+    --sunset: url('/voyage/twilight-phone.webp');
+    --floor: 72%;
+  }
+  .player {
+    width: min(100cqw, 86cqh);
+  }
+  .first,
+  .second {
+    top: 67%;
+    left: 7%;
+    width: 22%;
+  }
+  .second {
+    left: 94%;
+  }
+  .caption span {
+    font-size: 10px;
+    letter-spacing: 0.14em;
+    gap: 0.85em;
+  }
+  .caption i {
+    width: 2em;
+  }
+  .full .caption {
+    bottom: max(92px, 13cqh);
+  }
+}
+@container (width < 760px) {
+  .caption button {
+    width: 44px;
+    height: 44px;
+  }
+  .caption span {
+    font-size: 9px;
+    letter-spacing: 0.12em;
+    gap: 0.6em;
+  }
+  .full .caption {
+    gap: 12px;
+  }
+}
+@container (height < 490px) and (orientation:landscape) {
+  .caption {
+    bottom: 12px;
+  }
+  .full .caption span {
+    display: none;
+  }
+}
