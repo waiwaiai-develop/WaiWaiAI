@@ -1,3 +1,4 @@
+import { findShowcase } from './showcase';
 import { findBusinessCase } from './businessCases';
 import { findIdea } from './ideas';
 import { businessName, findProject } from './proposals';
@@ -98,7 +99,7 @@ export function fee(option: SupportOption) {
 export function findOption(id?: string | null) {
   const proposal = findProject(id);
   if (proposal) return { id: proposal.id, path: 'business' as const, message: proposal.message };
-  const idea = findBusinessCase(id) ?? findIdea(id);
+  const idea = findShowcase(id) ?? findBusinessCase(id) ?? findIdea(id);
   if (idea) return { id: idea.id, path: 'business' as const, message: idea.message };
   return options.find((option) => option.id === id);
 }

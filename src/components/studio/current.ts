@@ -33,7 +33,7 @@ export function current(canvas: HTMLCanvasElement) {
       const x = w * u;
       const y =
         h * (0.79 - 0.095 * sin(5.1 * u) + 0.047 * sin(i * 87.2) - z * 0.066 - 0.19 * depth);
-      const size = (3 + 9 * z) * Math.min(1.4, w / 1350);
+      const size = (3 + 9 * z) * Math.min(1.4, Math.max(.67, w / 1350));
       const tail = cos(time * 6.1 + i * 7);
       ctx.save();
       ctx.translate(x, y);

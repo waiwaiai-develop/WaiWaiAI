@@ -30,6 +30,9 @@ import { leadEvent, type Entry } from '@/lib/leadEvents';
 import BrandMessage from '../BrandMessage';
 import { Estimate, Workflow, type RequestDraft } from '../voyage/Workflow';
 import Inquiry from '../voyage/Inquiry';
+import Examples from '../business/Showcase';
+import { showcases, findShowcase, type Showcase } from '@/data/showcase';
+import Lagoon from './Lagoon';
 import BusinessLab from '../business/BusinessLab';
 import { caseFor, findBusinessCase, type BusinessCase } from '@/data/businessCases';
 import { findIdea } from '@/data/ideas';
@@ -42,37 +45,35 @@ import s from './studio.module.css';
 
 const navigation = [
   ['demo', '開発例'],
-  ['works', '費用対効果'],
   ['services', 'サービス'],
   ['process', '進め方・費用'],
   ['faq', 'よくある質問'],
   ['company', '会社概要'],
 ];
-const services = ['product', 'efficiency'] as const;
 const specialties = [
   {
     icon: Layers,
-    title: '新サービスの開発',
-    need: ['社内の仕組みを', '他社にも販売したい'],
-    copy: 'まずはお客様に試してもらうアプリを作ります。使った方の声をもとに機能や料金を一緒に決め、会員登録や決済の仕組みを整えて公開します。',
-    link: '/cases#platform',
-    action: '月額サービスの開発例を見る',
+    title: '新サービスの共同開発',
+    need: ['自社のノウハウを', '新しい収入源にしたい'],
+    copy: 'お客様に試してもらえるアプリをつくり、どの機能にいくら払ってもらえるかを調べます。料金を決めたら、会員登録や決済の仕組みを整え、販売開始後も改善を続けます。',
+    link: '/services?plan=product#projects',
+    action: '企画から販売までの流れを見る',
   },
   {
     icon: FlowIcon,
-    title: '業務の自動化',
-    need: ['全店の在庫を見ながら、', '仕入れと値下げを減らしたい'],
-    copy: '販売・在庫・入荷予定を一つの画面にまとめ、商品をどの店に何点移すかを提案します。承認後は、各店への指示と入荷確認まで管理できます。',
-    link: '/cases#allocation',
-    action: '在庫配分の開発例を見る',
+    title: '業務システム開発',
+    need: ['人を増やさずに', 'もっと多くの注文を受けたい'],
+    copy: '受注入力や在庫確認など、手作業の多いところから自動化します。今お使いの販売管理ソフトとつなぎ、担当者が確認するのは欠品や特別な値引きなどに絞ります。',
+    link: '/services?plan=sales#projects',
+    action: '見積もりから受注までの流れを見る',
   },
   {
     icon: MessagesSquare,
-    title: 'AI導入の相談',
-    need: ['AIに予算をかけるなら、', 'どの業務から始めるべき？'],
-    copy: '売上の見込みと、導入後にかかる人件費や運用費を試算します。まず何を試し、どの数字を見て本開発を決めるかをご提案します。',
+    title: 'AIコンサルティング',
+    need: ['AIを導入するなら', 'どこが一番効果的か知りたい'],
+    copy: '現場で作業の手順と件数を調べ、削減できる時間と導入費を比べます。今あるソフトでできることも含め、費用に見合うものから順にご提案します。',
     link: '/services#consulting',
-    action: '相談できる内容と費用を見る',
+    action: '調査の内容と費用を見る',
   },
 ];
 const defaultJob = proposals.findIndex((p) => p.id === 'sales');
@@ -114,7 +115,7 @@ type View =
   | { kind: 'inquiry'; draft?: RequestDraft; entry: Entry }
   | { kind: 'estimate'; index: number }
   | { kind: 'menu' };
-const project = (item: Project | BusinessCase) => ({
+const project = (item: Project | BusinessCase | Showcase) => ({
   topic: businessName,
   plan: item.id,
   message: item.message,
@@ -169,6 +170,9 @@ export default function Studio() {
   const [view, setView] = useState<View | null>(null);
   const [selection, setSelection] = useState<Project>();
   const [priority, setPriority] = useState<BusinessCase>();
+  const [example, setExample] = useState<Showcase>();
+  const [showModel, setShowModel] = useState(false);
+  const featured = example ?? showcases.find((e) => e.theme === selection?.id) ?? showcases[0];
   const [legacy, setLegacy] = useState(false);
   const [samplesOpen, setSamplesOpen] = useState(false);
   const item = priority ?? caseFor(selection?.id);
@@ -179,20 +183,33 @@ export default function Studio() {
   const current = proposals[job];
   const offer = offers[current.id];
   const focus = selection ? projectOffers[selection.id] : overview;
-  const inquiry = priority ? project(priority) : selection ? project(selection) : undefined;
+  const selected = example ?? priority ?? selection;
+  const inquiry = selected ? project(selected) : undefined;
   const booking = inquiry ? '/booking?plan=' + inquiry.plan : '/booking';
   const product = selection?.id === 'product';
-  const choose = (id: Project['id'], entry: 'hero' | 'workflow') => {
+  const choose = (id: Project['id']) => {
     const url = new URL(window.location.href);
-    const reset = entry === 'hero' && id === selection?.id;
-    if (reset) url.searchParams.delete('plan');
-    else url.searchParams.set('plan', id);
+    url.searchParams.set('plan', id);
     url.searchParams.delete('idea');
-    url.hash = entry === 'workflow' ? 'samples' : '';
+    url.hash = 'samples';
     history.replaceState(null, '', url);
+    setExample(undefined);
     setPriority(undefined);
-    setSelection(reset ? undefined : findProject(id));
-    if (!reset) leadEvent('project_selected', entry, id);
+    setShowModel(false);
+    setSelection(findProject(id));
+    leadEvent('project_selected', 'workflow', id);
+  };
+  const chooseExample = (sample: Showcase) => {
+    const url = new URL(window.location.href);
+    url.searchParams.set('plan', sample.id);
+    url.searchParams.delete('idea');
+    url.hash = 'demo';
+    history.replaceState(null, '', url);
+    setSelection(undefined);
+    setPriority(undefined);
+    setExample(sample);
+    setShowModel(false);
+    leadEvent('project_selected', 'workflow', sample.id);
   };
   const request = (entry: Entry, draft?: RequestDraft) => {
     leadEvent('consultation_open', entry, draft?.plan);
@@ -210,7 +227,18 @@ export default function Studio() {
       const plan = new URLSearchParams(location.search).get('plan');
       const picked = findProject(plan);
       const specific = findBusinessCase(plan);
+      const selectedExample = findShowcase(plan);
+      setExample(selectedExample);
       setPriority(specific);
+      const showInvestment = !!specific || ['#works', '#investment'].includes(location.hash);
+      if (showInvestment) setShowModel(true);
+      if (showInvestment) {
+        const target = location.hash === '#demo' ? 'investment' : location.hash.slice(1);
+        if (target === 'works' || target === 'investment')
+          requestAnimationFrame(() =>
+            document.getElementById(target)?.scrollIntoView({ behavior: 'instant' }),
+          );
+      }
       setLegacy(!!findIdea(new URLSearchParams(location.search).get('idea')));
       setSelection(picked);
       if (location.hash === '#samples') setSamplesOpen(true);
@@ -222,7 +250,13 @@ export default function Studio() {
         setView({
           kind: 'inquiry',
           entry: 'contact',
-          draft: specific ? project(specific) : picked ? project(picked) : undefined,
+          draft: selectedExample
+            ? project(selectedExample)
+            : specific
+              ? project(specific)
+              : picked
+                ? project(picked)
+                : undefined,
         });
       }
       if (location.hash === '#about') document.getElementById('company')?.scrollIntoView();
@@ -283,37 +317,42 @@ export default function Studio() {
           </button>
         </div>
       </header>
-      <Dive plan={item.theme} consult={() => request('proposal', project(item))}>
+      <Dive example={featured} consult={() => request('proposal', project(featured))}>
         <section className={s.hero}>
+          <Lagoon />
           <Waterline />
           <div className={s.heroGrid}>
             <div className={s.lead} data-copy="">
               <p className={s.eyebrow}>
                 <Waves size={26} strokeWidth={1.8} />
-                AIシステム開発・コンサルティング
+                法人向けAI開発・コンサルティング
               </p>
               <h1>
                 <BrandMessage />
               </h1>
-              <div className={s.choices} role="group" aria-label="相談テーマを選ぶ">
-                {services.map((id) => (
-                  <button
-                    type="button"
-                    key={id}
-                    aria-pressed={
-                      id === selection?.id || (id === 'efficiency' && !!selection && !product)
-                    }
-                    onClick={() => choose(id, 'hero')}
-                  >
-                    {id === 'product' ? <Layers size={17} /> : <FlowIcon size={17} />}
-                    {projectOffers[id].label}
-                  </button>
-                ))}
-              </div>
+              <p className={s.promise}>新サービスの開発と、業務の自動化。</p>
               <p className={s.body} aria-live="polite" aria-atomic="true">
-                {focus.summary.map((line) => (
-                  <span key={line}>{line}</span>
-                ))}
+                {focus.summary.map((line, index) =>
+                  !selection && index < 2 ? (
+                    <a
+                      className={s.scenario}
+                      key={line}
+                      href={'/?plan=' + (index === 0 ? 'coach' : 'proposal') + '#demo'}
+                      onClick={(event) => {
+                        if (event.ctrlKey || event.metaKey || event.altKey || event.shiftKey)
+                          return;
+                        event.preventDefault();
+                        chooseExample(showcases[index === 0 ? 2 : 0]);
+                        document.getElementById('demo')?.scrollIntoView();
+                      }}
+                    >
+                      {line}
+                      <ArrowUpRight size={15} />
+                    </a>
+                  ) : (
+                    <span key={line}>{line}</span>
+                  ),
+                )}
               </p>
             </div>
             <div className={s.art} data-shell="">
@@ -343,8 +382,7 @@ export default function Studio() {
                 </a>
               </div>
               <small>
-                <Check size={16} /> 仕様書は不要です <Check size={16} />{' '}
-                開発担当の代表が直接お話しします
+                <Check size={16} /> 企画書・仕様書は不要 <Check size={16} /> 開発者に直接相談
               </small>
             </div>
           </div>
@@ -369,27 +407,35 @@ export default function Studio() {
               </div>
             </div>
             <div className={s.agenda}>
-              <strong>初回無料のオンライン相談（60分）</strong>
+              <strong>オンライン相談（初回60分無料）</strong>
               <p>{focus.meeting}</p>
             </div>
             <a className={s.link} href={booking}>
-              <CalendarDays size={18} /> 日程を選ぶ <ArrowUpRight size={16} />
+              <CalendarDays size={18} /> 相談を予約する <ArrowUpRight size={16} />
             </a>
           </div>
         </aside>
       </Dive>
-      <BusinessLab
-        item={item}
-        select={(id) => {
-          setSelection(undefined);
-          setPriority(findBusinessCase(id));
-        }}
-        contact={(draft) => request('workflow', draft)}
+      <Examples
+        item={featured}
+        select={chooseExample}
+        contact={(sample) => request('workflow', project(sample))}
       />
+      {showModel && (
+        <BusinessLab
+          item={item}
+          select={(id) => {
+            setSelection(undefined);
+            setExample(undefined);
+            setPriority(findBusinessCase(id));
+          }}
+          contact={(draft) => request('workflow', draft)}
+        />
+      )}
       <section id="services" className={s.specialties} aria-labelledby="service-heading">
         <div className={s.inner}>
           <Kicker>Services</Kicker>
-          <h2 id="service-heading">3つのサービス</h2>
+          <h2 id="service-heading">ご依頼いただけること</h2>
           <div className={s.services}>
             {specialties.map(({ icon: Icon, title, need, copy, link, action }) => (
               <article key={title}>
@@ -419,7 +465,7 @@ export default function Studio() {
             onToggle={(e) => setSamplesOpen(e.currentTarget.open)}
           >
             <summary>
-              個別の機能を試す　見積作成・返品対応・美容室の接客 <Plus size={18} />
+              見積書の作成・返品対応・美容室の接客を試す <Plus size={18} />
             </summary>
             <Kicker>機能サンプル</Kicker>
             <div style={{ position: 'relative', paddingTop: 36 }}>
@@ -427,7 +473,7 @@ export default function Studio() {
                 contact={(draft) => request('workflow', draft)}
                 estimate={(index) => setView({ kind: 'estimate', index })}
                 selected={job}
-                onSelect={(index) => choose(proposals[index].id, 'workflow')}
+                onSelect={(index) => choose(proposals[index].id)}
               />
             </div>
             <p>{offer.outcome}</p>
@@ -473,7 +519,7 @@ export default function Studio() {
                 </div>
                 <div className={s.caseText}>
                   <p>
-                    「明るめの茶色」と聞いて思い浮かべる色は、人によって違います。そこで、美容師とお客様が同じ画面で髪色を試せるアプリを開発しました。御社のブランドで美容室に提供することもできます。
+                    同じ「明るめの茶色」でも、思い浮かべる色は人それぞれ。そこで私たちは、お客様の写真で髪色を試せるアプリを開発しました。前回の施術記録と見比べながら、美容師とお客様が一緒に色を選べます。
                   </p>
                   <div>
                     <button
@@ -507,23 +553,23 @@ export default function Studio() {
               <li>
                 <b>01</b>
                 <div>
-                  <h3>無料相談で、最初に試すことを決める</h3>
+                  <h3>まず、開発者と話す（初回無料）</h3>
                   <p>
-                    初回はオンラインで60分。
-                    {priority?.ask ?? selection?.ask ?? '作りたいサービスや、解決したい経営課題'}
-                    を伺い、試作する機能を一緒に選びます。
+                    {selected
+                      ? selected.ask + 'を伺い、どの機能から試すかをご提案します。'
+                      : '作りたいサービスや、時間のかかる仕事を教えてください。代表の久保田が、最初に試す機能と費用・期間の目安をお伝えします。'}
                   </p>
                 </div>
               </li>
               <li>
                 <b>02</b>
                 <div>
-                  <h3>試作品で効果を確かめる（有料）</h3>
+                  <h3>試作品を現場で使う（有料）</h3>
                   <p>
-                    {priority
-                      ? priority.trial
-                      : selection?.id === 'efficiency'
-                        ? offers.sales.outcome
+                    {example
+                      ? example.measure
+                      : priority
+                        ? priority.trial
                         : (selection?.trial ?? overview.trial)}
                   </p>
                 </div>
@@ -531,22 +577,16 @@ export default function Studio() {
               <li>
                 <b>03</b>
                 <div>
-                  <h3>
-                    {product
-                      ? 'お客様向けに公開する'
-                      : selection
-                        ? '社内で使い始める'
-                        : 'サービスの公開・社内への導入'}
-                  </h3>
-                  <p>{priority ? priority.scope[2][1] : focus.deliver}</p>
+                  <h3>結果を見て、本開発を決める</h3>
+                  <p>{example ? example.build : priority ? priority.scope[2][1] : focus.deliver}</p>
                 </div>
               </li>
             </ol>
             <p>
-              <strong>試作と本開発は別々にお見積もりします。</strong>
+              <strong>費用は個別見積もりです。試作と本開発は分けてお出しします。</strong>
               <br />
               試作だけのご依頼も承ります。費用と納期は、
-              {priority?.factors ?? selection?.factors ?? overview.factors}
+              {example?.factors ?? priority?.factors ?? selection?.factors ?? overview.factors}
               によって変わります。保守費やAIの利用料は別にお知らせします。
             </p>
             <div className={s.priceActions}>
@@ -561,14 +601,17 @@ export default function Studio() {
               <a
                 className={s.link}
                 href={
-                  priority
-                    ? '/cases#' + priority.id
-                    : selection
-                      ? '/services?plan=' + selection.id + '#projects'
-                      : '/cases'
+                  example
+                    ? '#demo'
+                    : priority
+                      ? '/cases#' + priority.id
+                      : selection
+                        ? '/services?plan=' + selection.id + '#projects'
+                        : '/cases'
                 }
               >
-                開発範囲と納品物を見る <ArrowRight size={17} />
+                {example ? '開発例をもう一度見る' : '開発範囲と納品物を見る'}{' '}
+                <ArrowRight size={17} />
               </a>
               {selection && (product || selection.id === 'efficiency') && (
                 <a
@@ -658,7 +701,7 @@ export default function Studio() {
               「豊かさ」。
             </h2>
             <p>
-              たとえば美容室で、前回の記録を探す時間が短くなれば、「この間の髪色、どうでしたか？」と聞く余裕が生まれます。働く人がお客様と向き合える時間を増やしたい。そんな思いを社名に込めました。
+              営業の人が、提案書を書き直す時間をお客様と話す時間に変えられたら。講師が、一度の研修で教えてきたことを、毎日使えるサービスにできたら。働く人に時間が生まれ、その人の知恵がもっと多くの人に届く。私たちが考える豊かさです。
             </p>
             <a className={s.film} href="/voyage">
               <Play size={15} fill="currentColor" />
@@ -787,7 +830,7 @@ export default function Studio() {
                   alt="代表 久保田 慧"
                 />
                 <p>
-                  ご相談は一言でも大丈夫です。代表の久保田が、最初に試すことや開発費の目安についてメールでお答えします。
+                  作りたいものや、手間のかかる仕事を一つお書きください。代表の久保田が、試作の進め方と費用の目安をメールでお答えします。
                 </p>
               </div>
             </>

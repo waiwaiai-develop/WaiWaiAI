@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useMemo } from 'react';
 import Link from 'next/link';
+import { findShowcase } from '@/data/showcase';
 import { findBusinessCase } from '@/data/businessCases';
 import { findIdea } from '@/data/ideas';
 import { firstMeeting, findOption } from '@/data/support';
@@ -63,7 +64,7 @@ const services = [
 export default function BookingPageContent() {
     const [step, setStep] = useState<'slots' | 'form' | 'done'>('slots');
     const [plan, setPlan] = useState<string>();
-    const project = findProject(plan) ?? findBusinessCase(plan) ?? findIdea(plan);
+    const project = findProject(plan) ?? findShowcase(plan) ?? findBusinessCase(plan) ?? findIdea(plan);
     const inquiry = plan ? '/contact?plan=' + plan + '#contact-form' : '/contact#contact-form';
     const [slots, setSlots] = useState<Slot[]>([]);
     const [selectedSlot, setSelectedSlot] = useState<Slot | null>(null);

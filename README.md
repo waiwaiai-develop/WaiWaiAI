@@ -1,8 +1,9 @@
 # WaiWai AI 公式サイト
 
-2026年12月18日の公開版のソースです。Next.js、React、TypeScript を使用しています。
+2026年12月21日の公開版のソースです。Next.js、React、TypeScript を使用しています。
 
 - [公式サイト](https://www.waiwaiai.com/)
+- [営業・受発注・新サービスのデモ](https://www.waiwaiai.com/#demo)
 - [ファイヤーダンス](https://www.waiwaiai.com/#fire)
 - [ホヌの旅の全画面版](https://www.waiwaiai.com/voyage#fire)
 - [ダンスだけを再利用する場合のHTMLとReactコンポーネント](https://github.com/waiwaiai-develop/WaiWaiAI/tree/fire-dance)

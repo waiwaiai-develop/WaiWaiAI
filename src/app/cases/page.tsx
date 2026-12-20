@@ -24,13 +24,13 @@ export default function CasesPage() {
         <div className={s.inner}>
           <p>
             <Waves size={24} />
-            プロジェクト紹介
+            業務システム・サービス開発
           </p>
           <h1>事業別の開発例</h1>
           <p>
-            どこまで開発を任せられるか。投資に見合うか。
+            契約の更新漏れを防ぐ。店舗間で在庫を融通する。自社のアプリを販売する。
             <br />
-            3つの架空の案件で、導入後の仕事と採算を確かめられます。
+            架空の3社を例に、開発する機能と費用の決まり方をご紹介します。
           </p>
         </div>
       </header>
@@ -71,7 +71,7 @@ export default function CasesPage() {
                 <ArrowRight size={17} />
               </a>
               <a href={'/?plan=' + item.id + '#works'}>
-                自社の数字で採算を試算する
+                開発費の回収期間を試算する
                 <ArrowUpRight size={16} />
               </a>
             </div>

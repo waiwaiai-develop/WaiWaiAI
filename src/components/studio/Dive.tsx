@@ -1,5 +1,4 @@
-import type { Proposal } from '@/data/proposals';
-import { offers } from './offers';
+import type { Showcase } from '@/data/showcase';
 import { type ReactNode, useEffect, useRef } from 'react';
 import { ArrowDown, ArrowUpRight } from 'lucide-react';
 import { followTide } from './tide';
@@ -8,13 +7,13 @@ import s from './dive.module.css';
 export default function Dive({
   children,
   consult,
-  plan,
+  example,
 }: {
-  plan: Proposal['id'];
+  example: Showcase;
   children: ReactNode;
   consult: () => void;
 }) {
-  const offer = offers[plan];
+  const plan = example.theme;
   const root = useRef<HTMLDivElement>(null);
   useEffect(() => followTide(root.current!, plan), [plan]);
   return (
@@ -40,22 +39,22 @@ export default function Dive({
             </div>
           </div>
           <div className={s.note} data-note="">
-            <p className={s.chapter}>{offer.audience}</p>
+            <p className={s.chapter}>ご相談例　／　{example.scene}</p>
             <h2>
-              {offer.benefit[0]}
+              {example.request[0]}
               <br />
-              <em>{offer.benefit[1]}</em>
+              <em>{example.request[1]}</em>
             </h2>
             <div className={s.detail} data-detail="">
               <p>
-                {offer.example[0]}
+                {example.intro[0]}
                 <br />
-                {offer.example[1]}
+                {example.intro[1]}
                 <br />
-                {offer.example[2]}
+                {example.intro[2]}
               </p>
               <button onClick={consult} aria-haspopup="dialog">
-                {offer.cta} <ArrowUpRight size={18} />
+                {example.action} <ArrowUpRight size={18} />
               </button>
             </div>
           </div>

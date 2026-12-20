@@ -3,7 +3,7 @@ import Studio from '@/components/studio/Studio';
 
 const title = 'WaiWai AI 株式会社 | 新サービスの開発と社内業務の自動化';
 const description =
-  '自社の仕組みを月額サービスとして販売する。保守契約の更新漏れを防ぐ。全店舗の在庫を配分する。新規事業の立ち上げと業務システムの開発を、代表の久保田が企画から担当します。';
+  '商談の録音から提案書をつくる。注文書を読み取って出荷を手配する。自社の研修を月額アプリにする。WaiWai AIは、企画・試作からサービスの公開、社内への導入まで一緒に進めます。';
 const images = ['https://www.waiwaiai.com/voyage/office-honu.webp'];
 const canonical = 'https://www.waiwaiai.com/';
 

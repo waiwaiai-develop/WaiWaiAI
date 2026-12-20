@@ -328,9 +328,9 @@ export default function Voyage() {
             <BrandMessage />
           </h1>
           <p className={s.promise}>
-            アイデアの段階から、アプリを一緒につくります。
+            新サービスの開発も、業務の自動化も。
             <br />
-            見積書の作成や売上集計も自動化します。
+            試作品を使ってから、本開発を決められます。
           </p>
           <div className={s.heroActions}>
             <a href="#services" className={s.consult}>

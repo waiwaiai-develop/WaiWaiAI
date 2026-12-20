@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { ArrowUpRight, Waves } from 'lucide-react';
 import { businessName, findProject } from '@/data/proposals';
+import { findShowcase } from '@/data/showcase';
 import { findBusinessCase } from '@/data/businessCases';
 import { findIdea } from '@/data/ideas';
 import { findOption, pathName } from '@/data/support';
@@ -32,7 +33,7 @@ export default function ContactSection() {
       });
     }
   }, []);
-  const project = findProject(draft?.plan) ?? findBusinessCase(draft?.plan) ?? findIdea(draft?.plan);
+  const project = findProject(draft?.plan) ?? findShowcase(draft?.plan) ?? findBusinessCase(draft?.plan) ?? findIdea(draft?.plan);
   return (
     <section id="contact" className={s.contact}>
       <div id="contact-form" className={s.inner}>

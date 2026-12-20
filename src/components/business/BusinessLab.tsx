@@ -110,7 +110,7 @@ export default function BusinessLab({ item, select, contact }: Props) {
             const url = new URL(location.href);
             url.searchParams.delete('idea');
             url.searchParams.set('plan', c.id);
-            url.hash = target;
+            url.hash = target === 'demo' ? 'investment' : target;
             history.replaceState(null, '', url);
             select(c.id);
             leadEvent('project_selected', 'workflow', c.id);
@@ -124,7 +124,7 @@ export default function BusinessLab({ item, select, contact }: Props) {
   );
   return (
     <div className={s.lab}>
-      <section id="demo" className={s.show} aria-label="事業別の開発例">
+      <section id="investment" className={s.show} aria-label="事業別の開発例">
         <div className={s.inner}>
           <div className={s.top}>
             <p>
@@ -159,7 +159,7 @@ export default function BusinessLab({ item, select, contact }: Props) {
                 <ArrowRight size={18} />
               </button>
               <a href="#works">
-                採算を試す <ArrowDown size={15} />
+                回収期間を試算する <ArrowDown size={15} />
               </a>
             </div>
           </div>

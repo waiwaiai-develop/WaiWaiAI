@@ -13,26 +13,29 @@ const node = <T extends HTMLElement = HTMLElement>(root: Element, key: string) =
 
 export function followTide(root: HTMLElement, plan: Proposal['id']) {
   const query = matchMedia(
-    'screen and (min-width:1021px) and (min-height:560px) and (prefers-reduced-motion:no-preference)',
+    'screen and (min-height:560px) and (prefers-reduced-motion:no-preference)',
   );
+  const narrow = matchMedia('(max-width:1020px)');
   let stop: (() => void) | undefined;
   function sync() {
     stop?.();
-    stop = query.matches ? mount(root, plan) : undefined;
+    stop = query.matches ? mount(root, plan, narrow.matches) : undefined;
   }
   sync();
   query.addEventListener('change', sync);
+  narrow.addEventListener('change', sync);
   return () => {
     query.removeEventListener('change', sync);
+    narrow.removeEventListener('change', sync);
     stop?.();
   };
 }
 
-function mount(root: HTMLElement, plan: Proposal['id']) {
+function mount(root: HTMLElement, plan: Proposal['id'], narrow: boolean) {
   const controller = new AbortController();
   const options = { signal: controller.signal, passive: true };
   const site = root.parentElement!;
-  const stopShore = coast(node(site, 'coast'));
+  const stopShore = narrow ? undefined : coast(node(site, 'coast'));
   const header = node(site, 'studio-nav'),
     pin = node(root, 'pin'),
     cover = node(root, 'cover');
@@ -81,16 +84,18 @@ function mount(root: HTMLElement, plan: Proposal['id']) {
       frame = requestAnimationFrame(paint);
   }
   function resize() {
-    w = pin.clientWidth;
-    h = pin.clientHeight;
+    w = narrow ? ocean.clientWidth : pin.clientWidth;
+    h = narrow ? ocean.clientHeight : pin.clientHeight;
     if (!w || !h) return;
-    const grid = shell.offsetParent as HTMLElement;
-    const cx = grid.offsetLeft + shell.offsetLeft + shell.offsetWidth * 0.61;
-    const cy = grid.offsetTop + shell.offsetTop - shell.offsetHeight * 0.15;
-    root.style.setProperty('--cx', cx + 'px');
-    root.style.setProperty('--cy', cy + 'px');
-    radius = Math.hypot(Math.max(w - cx, cx), Math.max(h - cy, cy)) + 8;
-    range = Math.max(root.offsetHeight - h, 1);
+    if (!narrow) {
+      const grid = shell.offsetParent as HTMLElement;
+      const cx = grid.offsetLeft + shell.offsetLeft + shell.offsetWidth * 0.61;
+      const cy = grid.offsetTop + shell.offsetTop - shell.offsetHeight * 0.15;
+      root.style.setProperty('--cx', cx + 'px');
+      root.style.setProperty('--cy', cy + 'px');
+      radius = Math.hypot(Math.max(w - cx, cx), Math.max(h - cy, cy)) + 8;
+    }
+    range = Math.max(root.offsetHeight - h - (narrow ? cover.offsetHeight : 0), 1);
     meshWidth = canvas.clientWidth;
     docWidth = sheet.offsetWidth;
     drawScale = Math.min(1.6, devicePixelRatio, Math.sqrt(1750000 / (meshWidth * h)));
@@ -110,8 +115,10 @@ function mount(root: HTMLElement, plan: Proposal['id']) {
     frame = 0;
     if (document.hidden || controller.signal.aborted || !w || !h) return;
     if (scrollDirty) {
-      const top = root.getBoundingClientRect().top;
-      goal = clamp(-top / range);
+      const top = narrow ? cover.getBoundingClientRect().bottom : root.getBoundingClientRect().top;
+      goal = narrow
+        ? 0.31 + 0.69 * clamp((h * 0.84 - top) / (range + h * 0.84))
+        : clamp(-top / range);
       onscreen = top <= h && top + range + h > 0;
       if (p < 0 || !onscreen || top + range < 0) p = goal;
       headerInRange = top + range > -0.65 * h;
@@ -124,9 +131,9 @@ function mount(root: HTMLElement, plan: Proposal['id']) {
     // Follow real scroll time even when rendering falls below 20 fps.
     p += (goal - p) * (1 - Math.exp(-Math.min(elapsed, 0.15) * 15));
     if (Math.abs(p - goal) < 0.00012 || (goal === 0 && p <= 0.004)) p = goal;
-    header.toggleAttribute('data-immersed', p > 0.242 && headerInRange);
+    if (!narrow) header.toggleAttribute('data-immersed', p > 0.242 && headerInRange);
     const now = p === 0 ? 0 : p < 0.296 ? 1 : 2;
-    if (layer !== now) {
+    if (!narrow && layer !== now) {
       cover.style.visibility = now === 2 ? 'hidden' : '';
       cover.inert = now === 2;
       ocean.style.visibility = now === 0 ? 'hidden' : 'visible';
@@ -136,7 +143,7 @@ function mount(root: HTMLElement, plan: Proposal['id']) {
     if (!onscreen) return;
     const open = smooth(0.006, 0.294, p);
     const push = smooth(0.004, 0.24, p);
-    if (open < 1) {
+    if (!narrow && open < 1) {
       shell.style.scale = String(1 + push * 0.64);
       shell.style.transformOrigin = '61% 35%';
       const fade = smooth(0.057, 0.122, p);
@@ -150,7 +157,7 @@ function mount(root: HTMLElement, plan: Proposal['id']) {
       lens.style.opacity = String(smooth(0.008, 0.047, p) * (1 - smooth(0.16, 0.255, p)));
       lens.style.transform = 'scale(' + r / 1000 + ')';
       ocean.style.clipPath = 'circle(' + r + 'px at var(--cx) var(--cy))';
-    } else {
+    } else if (!narrow) {
       lens.style.opacity = '0';
       ocean.style.clipPath = 'none';
     }
@@ -160,8 +167,8 @@ function mount(root: HTMLElement, plan: Proposal['id']) {
     y += (my - y) * follow;
     const dive = smooth(0.39, 0.91, p);
     const message = smooth(0.197, 0.309, p);
-    const transfer = smooth(0.48, 0.846, p);
-    const reveal = smooth(0.811, 0.946, p);
+    const transfer = narrow ? smooth(0.76, 0.93, p) : smooth(0.48, 0.846, p);
+    const reveal = narrow ? smooth(0.905, 0.98, p) : smooth(0.811, 0.946, p);
     const explain = smooth(0.578, 0.76, p);
     sky.style.transform =
       'translate3d(' +
@@ -181,11 +188,13 @@ function mount(root: HTMLElement, plan: Proposal['id']) {
       (1 + dive * 0.45) +
       ')';
     meter.style.transform = 'scaleX(' + p + ')';
-    note.style.opacity = String(message);
-    note.style.transform = 'translate3d(0,' + (-21 - 29 * explain + (1 - message) * 11) + '%,0)';
-    detail.style.opacity = String(explain);
-    if (detail.inert !== explain < 0.85) detail.inert = explain < 0.85;
-    detail.style.transform = 'translate3d(0,' + (1 - explain) * 32 + 'px,0)';
+    if (!narrow) {
+      note.style.opacity = String(message);
+      note.style.transform = 'translate3d(0,' + (-21 - 29 * explain + (1 - message) * 11) + '%,0)';
+      detail.style.opacity = String(explain);
+      if (detail.inert !== explain < 0.85) detail.inert = explain < 0.85;
+      detail.style.transform = 'translate3d(0,' + (1 - explain) * 32 + 'px,0)';
+    }
     sheet.style.opacity = String(reveal);
     sheet.style.transform =
       'translate3d(-50%,-50%,0) perspective(1100px) rotateY(' +
@@ -199,8 +208,8 @@ function mount(root: HTMLElement, plan: Proposal['id']) {
     }
     const arrival = smooth(0.06, 0.49, p);
     const orbit = smooth(0.24, 0.64, p);
-    const cx = 0.755 - 0.023 * orbit + x * 0.012;
-    const cy = 0.53 + 0.156 * smooth(0.045, 0.315, p) - 0.157 * orbit + y * 0.018;
+    const cx = narrow ? 0.54 + 0.08 * (1 - orbit) : 0.755 - 0.023 * orbit + x * 0.012;
+    const cy = narrow ? 0.49 : 0.53 + 0.156 * smooth(0.045, 0.315, p) - 0.157 * orbit + y * 0.018;
     diver.style.opacity = String(1 - reveal);
     if (model && reveal < 1) {
       const toX = (u: number) => 1 - ((1 - u) * 2 * w) / meshWidth;
@@ -220,14 +229,16 @@ function mount(root: HTMLElement, plan: Proposal['id']) {
         {
           x: toX(cx),
           y: 1 - 2 * cy,
-          width: Math.min(w * 0.345, h * 0.55) * (0.28 + 0.72 * arrival),
+          width: narrow
+            ? Math.min(0.57 * w, 0.34 * h)
+            : Math.min(w * 0.345, h * 0.55) * (0.28 + 0.72 * arrival),
           yaw: -1.13 + orbit * 1.42,
           pitch: -0.39 + orbit * 0.3,
           bank: 0.57 - 0.34 * orbit,
           transfer,
           paperWidth: docWidth,
-          paperX: toX(0.73),
-          paperY: -0.06,
+          paperX: narrow ? 0 : toX(0.73),
+          paperY: narrow ? 0.02 : -0.06,
         },
       );
     } else if (!model) {
@@ -239,7 +250,7 @@ function mount(root: HTMLElement, plan: Proposal['id']) {
         '%,0) scale(' +
         (0.53 + 0.47 * arrival) +
         ')';
-      diver.style.opacity = String(1 - smooth(0.67, 0.88, p));
+      diver.style.opacity = String(1 - (narrow ? smooth(0.79, 0.92, p) : smooth(0.67, 0.88, p)));
     }
     wake();
   }
@@ -267,7 +278,8 @@ function mount(root: HTMLElement, plan: Proposal['id']) {
   );
   canvas.addEventListener('webglcontextrestored', prepare, options);
   const size = new ResizeObserver(resize);
-  size.observe(pin);
+  size.observe(narrow ? ocean : pin);
+  if (narrow) size.observe(cover);
   size.observe(shell);
   window.addEventListener('scroll', scroll, options);
   window.addEventListener('pointermove', pointer, options);
@@ -276,12 +288,13 @@ function mount(root: HTMLElement, plan: Proposal['id']) {
   prepare();
   return () => {
     controller.abort();
-    stopShore();
+    stopShore?.();
     cancelAnimationFrame(frame);
     size.disconnect();
     model?.release();
     header.removeAttribute('data-immersed');
     cover.inert = false;
+    ocean.inert = detail.inert = false;
     for (const el of [
       cover,
       shell,
@@ -297,6 +310,9 @@ function mount(root: HTMLElement, plan: Proposal['id']) {
       sheet,
       detail,
     ])
-      el.removeAttribute('style');
+      if (el === shell) {
+        el.style.scale = '';
+        el.style.transformOrigin = '';
+      } else el.removeAttribute('style');
   };
 }

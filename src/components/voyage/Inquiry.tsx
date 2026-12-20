@@ -3,7 +3,8 @@ import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { leadEvent, type Entry } from '@/lib/leadEvents';
 import c from '../contact.module.css';
-import { businessCases, findBusinessCase } from '@/data/businessCases';
+import { showcases, findShowcase } from '@/data/showcase';
+import { findBusinessCase } from '@/data/businessCases';
 import { findIdea } from '@/data/ideas';
 import { projectOffers } from '../studio/offers';
 import ProjectScope, { withScope } from '@/components/ProjectScope';
@@ -27,7 +28,7 @@ export default function Inquiry({
   const [category, setCategory] = useState<string>(businessName);
   const started = useRef(false);
   const [plan, setPlan] = useState<string>();
-  const idea = findBusinessCase(plan) ?? findIdea(plan);
+  const idea = findShowcase(plan) ?? findBusinessCase(plan) ?? findIdea(plan);
   const selectedProject = projects.find((p) => p.id === plan);
   const [message, setMessage] = useState('');
   const [pending, setPending] = useState<RequestDraft>();
@@ -136,7 +137,7 @@ export default function Inquiry({
             <label htmlFor="contact-message">相談したいこと</label>
             {standalone && !draft && (
               <span className={c.examples} role="group" aria-label="相談文の例を選ぶ">
-                {businessCases.map((selected) => (
+                {showcases.map((selected) => (
                   <button
                     type="button"
                     aria-pressed={plan === selected.id}
@@ -163,7 +164,7 @@ export default function Inquiry({
               id="contact-message"
               name="message"
               value={message}
-              placeholder="例　自社の管理ツールを他社にも販売したいです。企画からお願いできますか？"
+              placeholder="例　営業が提案書を書くのに半日かかります。商談の録音から作れませんか？"
               rows={findBusinessCase(plan) ? 5 : 3}
               required
               onChange={(e) => {
