@@ -131,6 +131,7 @@ export default function Studio() {
   const [showModel, setShowModel] = useState(false);
   const [legacy, setLegacy] = useState(false);
   const [samplesOpen, setSamplesOpen] = useState(false);
+  const [anchor, setAnchor] = useState<{ id: string; hash: string }>();
   const item = priority ?? caseFor(selection?.id);
   const demoIndex = proposals.findIndex((p) => p.id === selection?.id);
   const job = demoIndex < 0 ? defaultJob : demoIndex;
@@ -200,25 +201,18 @@ export default function Studio() {
       const showInvestment =
         !!specific || (!idea && ['#works', '#investment'].includes(location.hash));
       setShowModel(showInvestment);
-      if (showInvestment) {
-        const target = location.hash === '#demo' ? 'investment' : location.hash.slice(1);
-        if (target === 'works' || target === 'investment')
-          requestAnimationFrame(() =>
-            document.getElementById(target)?.scrollIntoView({ behavior: 'instant' }),
-          );
-      }
       setLegacy(!!idea);
       setSelection(picked);
-      if (location.hash === '#samples') {
-        setSamplesOpen(true);
-        requestAnimationFrame(() =>
-          document.getElementById('samples')?.scrollIntoView({ behavior: 'instant' }),
-        );
-      }
-      if (location.hash === '#works' && idea)
-        requestAnimationFrame(() =>
-          document.getElementById('products')?.scrollIntoView({ behavior: 'instant' }),
-        );
+
+      const hash = location.hash;
+      const targets: Record<string, string> = {
+        '#samples': 'samples',
+        '#works': idea ? 'products' : 'works',
+        '#investment': 'investment',
+        '#about': 'company',
+      };
+      if (hash === '#samples') setSamplesOpen(true);
+      setAnchor(targets[hash] ? { id: targets[hash], hash } : undefined);
       if (location.hash === '#contact') {
         setView({
           kind: 'inquiry',
@@ -232,7 +226,6 @@ export default function Studio() {
                 : undefined,
         });
       }
-      if (location.hash === '#about') document.getElementById('company')?.scrollIntoView();
     };
     onScroll();
     deepLink();
@@ -245,6 +238,15 @@ export default function Studio() {
       window.removeEventListener('popstate', deepLink);
     };
   }, []);
+  // Legacy links can target content that only mounts after the URL has been read.
+  useEffect(() => {
+    if (!anchor) return;
+    const frame = requestAnimationFrame(() => {
+      if (location.hash === anchor.hash)
+        document.getElementById(anchor.id)?.scrollIntoView({ behavior: 'instant' });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [anchor]);
   useEffect(() => {
     const node = dialog.current;
     if (!node || !view) return;
@@ -348,7 +350,17 @@ export default function Studio() {
         </section>
         <Dive explore={() => setView({ kind: 'honu' })} />
         <div id="demo" tabIndex={-1} className={s.demo}>
-          {example ? (
+          {showModel ? (
+            <BusinessLab
+              item={item}
+              select={(id) => {
+                setSelection(undefined);
+                setExample(undefined);
+                setPriority(findBusinessCase(id));
+              }}
+              contact={(draft) => request('workflow', draft)}
+            />
+          ) : example ? (
             <Examples
               item={example}
               select={chooseExample}
@@ -359,17 +371,6 @@ export default function Studio() {
             <Gallery select={chooseExample} />
           )}
         </div>
-        {showModel && (
-          <BusinessLab
-            item={item}
-            select={(id) => {
-              setSelection(undefined);
-              setExample(undefined);
-              setPriority(findBusinessCase(id));
-            }}
-            contact={(draft) => request('workflow', draft)}
-          />
-        )}
         {(samplesOpen || (selection && job === demoIndex)) && (
           <section id="samples" className={s.block}>
             <div className={s.inner}>
