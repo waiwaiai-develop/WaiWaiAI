@@ -12,7 +12,8 @@ export const paths = [
     example: '「商談のメモから、見積書を作れない？」',
     approach:
       '見積書を一枚見せてください。まずはメモを貼ると品目と数量が入る画面をつくります。実際に触ってみて、金額は誰が確認するか、どこまで自動にするかを一緒に決めます。',
-    result: '試作品と、実際に使って分かった修正点をお渡しします。社内で使い始める前に必要な作業もお伝えします。',
+    result:
+      '試作品と、実際に使って分かった修正点をお渡しします。社内で使い始める前に必要な作業もお伝えします。',
     terms: '本番への導入、外部システム連携、保守は別途お見積もりします。',
     factors: '試したい機能の数、データの形式、既存ツールとの連携範囲',
   },
@@ -24,7 +25,8 @@ export const paths = [
     example: '「毎週の売上集計を、自分で自動化したい」',
     approach:
       'Claude Codeの準備からマンツーマンで進めます。ご自身のパソコンで、売上のサンプルを読み込み、店舗別の集計を指示し、元の表と数字を照らし合わせます。',
-    result: 'レッスンで使った指示文と手順を、翌週の集計に使えます。初期設定や基本操作だけでも受講できます。',
+    result:
+      'レッスンで使った指示文と手順を、翌週の集計に使えます。初期設定や基本操作だけでも受講できます。',
     terms:
       '開発の発注は不要です。Claude Codeの利用に必要なアカウントや利用料は受講者のご負担です。',
     factors: '受講人数と回数、環境設定の範囲、実務に合わせた教材の準備',
@@ -96,7 +98,29 @@ export function fee(option: SupportOption) {
   return option.price ? option.price.toLocaleString('ja-JP') + '円（税込）' : '個別見積もり';
 }
 
+export const starters = [
+  {
+    id: 'automation',
+    label: '業務の自動化',
+    message:
+      '社内の手作業を減らしたいです。今使っているソフトと連携して、どこまで自動化できるか相談したいです。',
+  },
+  {
+    id: 'application',
+    label: 'アプリ開発',
+    message:
+      '自社のノウハウを使ったアプリを販売したいです。企画と試作にかかる費用と期間を教えてください。',
+  },
+  {
+    id: 'consulting',
+    label: 'AI導入',
+    message: 'どの業務にAIを使うと費用に見合う効果が出るか、調査から相談したいです。',
+  },
+];
+
 export function findOption(id?: string | null) {
+  const starter = starters.find((item) => item.id === id);
+  if (starter) return { ...starter, path: 'business' as const };
   const proposal = findProject(id);
   if (proposal) return { id: proposal.id, path: 'business' as const, message: proposal.message };
   const idea = findShowcase(id) ?? findBusinessCase(id) ?? findIdea(id);

@@ -268,3 +268,27 @@
     gap: 17px;
   }
 }
+.terms {
+  margin: 26px 0;
+  max-width: 850px;
+  border-top: 1px solid #b2d8da;
+}
+.terms > div {
+  display: grid;
+  grid-template-columns: 13em 1fr;
+  gap: 1em;
+  border-bottom: 1px solid #b2d8da;
+  padding: 17px 0;
+  font-size: 15px;
+}
+.terms dt {
+  font-weight: 700;
+  color: #005e63;
+}
+@media (max-width: 760px) {
+  .terms > div {
+    grid-template-columns: 1fr;
+    gap: 4px;
+    font-size: 14px;
+  }
+}

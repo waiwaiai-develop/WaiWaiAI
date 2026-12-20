@@ -19,20 +19,20 @@ const projects = {
 const projectKeys = Object.keys(projects) as Array<keyof typeof projects>;
 const services = [
   [
-    '新サービスの開発',
-    '自社のノウハウをアプリにしたい',
-    '試作・会員登録・決済・公開',
-    '/services?plan=product#projects',
-  ],
-  [
     '業務の自動化',
-    '見積もりや集計の手間を減らしたい',
-    '見積作成・売上集計・社内検索',
+    '手作業を減らしたい',
+    '受注・見積もり・集計・社内検索',
     '/services?plan=sales#projects',
   ],
   [
-    'AI導入の相談',
-    '費用に見合う効果があるか知りたい',
+    '新サービスの開発',
+    '自社のアプリを販売したい',
+    '企画・試作・会員管理・決済・公開',
+    '/services?plan=product#projects',
+  ],
+  [
+    'AI導入コンサルティング',
+    '何から始めるか相談したい',
     '費用対効果の試算・ツール選び・研修',
     '#consulting',
   ],
@@ -73,26 +73,15 @@ export default function ServicesPage() {
               <ArrowDown size={18} />
             </a>
           ))}
-          {paths.map((path, i) => (
-            <a key={path.id} href={'#' + path.id}>
-              <span className={s.number}>0{i + 1 + services.length}</span>
-              <span className={s.headline}>
-                <small>{path.lead}</small>
+          <div className={s.also}>
+            <strong>個別サポート</strong>
+            {paths.map((path) => (
+              <a href={'#' + path.id} key={path.id}>
                 {path.name}
-              </span>
-              <span className={s.breakdown}>
-                {options
-                  .filter((item) => item.path === path.id)
-                  .map((option) => (
-                    <span key={option.id}>
-                      <small>{option.unit}</small>
-                      <b>{option.price ? fee(option) : option.name}</b>
-                    </span>
-                  ))}
-              </span>
-              <ArrowDown size={18} />
-            </a>
-          ))}
+                <ArrowDown size={15} />
+              </a>
+            ))}
+          </div>
         </nav>
         <div className={s.intro}>
           <p>{firstMeeting}</p>
@@ -106,10 +95,10 @@ export default function ServicesPage() {
         <article id="consulting" className={s.inner}>
           <div className={s.story}>
             <p className={s.label}>03　/　Consulting &amp; training</p>
-            <h2>AI導入の相談</h2>
-            <h3>どの業務から始めると、費用に見合う？</h3>
+            <h2>AI導入コンサルティング</h2>
+            <h3>費用対効果を比べて、取り組む順番を決めます。</h3>
             <p>
-              現場の方に普段の手順を伺い、作業ごとにかかる時間と件数を調べます。自動化した場合の費用と短縮できる時間を一覧にして、取り組む順番をご提案します。
+              現場の方に普段の手順を伺い、作業ごとにかかる時間と件数を調べます。自動化した場合の費用と短縮できる時間を一覧にして、比較できる形でお渡しします。
             </p>
             <p className={s.result}>
               初回相談は無料です。調査・分析の費用は、対象の部署数、業務の数、打ち合わせの頻度に応じてお見積もりします。調査だけのご依頼も承ります。
@@ -185,13 +174,13 @@ export default function ServicesPage() {
       <section className={s.end}>
         <div className={s.inner}>
           <h2>
-            今お使いのソフトで
+            必要な機能と費用を、
             <br />
-            できることも調べます
+            開発者に直接相談。
           </h2>
           <div>
             <p>
-              ソフトの名前と今の手順をお聞かせください。設定を変えて対応できることと、新たに開発が必要な部分をお伝えします。
+              作りたいアプリのことも、今お使いのシステムのことも、代表の久保田が伺います。初回はオンラインで60分、無料です。
             </p>
             <div className={s.actions}>
               <a href="/booking">

@@ -1,9 +1,9 @@
 import type { Metadata } from 'next';
 import Studio from '@/components/studio/Studio';
 
-const title = 'WaiWai AI 株式会社 | 新サービスの開発と社内業務の自動化';
+const title = 'WaiWai AI 株式会社｜AIシステム開発・コンサルティング';
 const description =
-  '商談の録音から提案書をつくる。注文書を読み取って出荷を手配する。自社の研修を月額アプリにする。WaiWai AIは、企画・試作からサービスの公開、社内への導入まで一緒に進めます。';
+  '受注処理や見積書の作成を自動化するシステムと、自社ブランドで販売するAIアプリを企画から一緒につくります。開発を担当する代表の久保田に、初回60分無料でご相談いただけます。';
 const images = ['https://www.waiwaiai.com/voyage/office-honu.webp'];
 const canonical = 'https://www.waiwaiai.com/';
 

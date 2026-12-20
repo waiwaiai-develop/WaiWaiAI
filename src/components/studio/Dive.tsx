@@ -1,71 +1,72 @@
-import type { Showcase } from '@/data/showcase';
-import { type ReactNode, useEffect, useRef } from 'react';
-import { ArrowDown, ArrowUpRight } from 'lucide-react';
+import { useEffect, useRef } from 'react';
+import { ArrowUpRight, Rotate3D, Waves } from 'lucide-react';
 import { followTide } from './tide';
 import s from './dive.module.css';
 
-export default function Dive({
-  children,
-  consult,
-  example,
-}: {
-  example: Showcase;
-  children: ReactNode;
-  consult: () => void;
-}) {
-  const plan = example.theme;
-  const root = useRef<HTMLDivElement>(null);
-  useEffect(() => followTide(root.current!, plan), [plan]);
+const services = [
+  {
+    title: '業務の自動化',
+    copy: '注文書の転記や見積書の作成を、今お使いの販売管理システムと連携して自動化します。',
+    href: '/services?plan=sales#projects',
+  },
+  {
+    title: '新サービスの開発',
+    copy: 'アイデアを試作し、見込み客の声を聞きながら改良します。会員登録や決済の仕組みを整え、販売開始まで支援します。',
+    href: '/services?plan=product#projects',
+  },
+  {
+    title: 'AI導入コンサルティング',
+    copy: '現場で時間のかかる作業を調べます。導入費と減らせる作業時間を比べ、どこから始めるかをご提案します。',
+    href: '/services#consulting',
+  },
+];
+
+export default function Dive({ explore }: { explore: () => void }) {
+  const root = useRef<HTMLElement>(null);
+  useEffect(() => followTide(root.current!), []);
   return (
-    <div ref={root} className={s.track} data-dive="" id="top">
-      <div className={s.pin} data-pin="">
-        <div className={s.cover} data-cover="">
-          {children}
+    <section
+      id="services"
+      aria-labelledby="service-heading"
+      ref={root}
+      data-dive=""
+      className={s.ocean}
+    >
+      <div className={s.sea} aria-hidden="true">
+        <div className={s.horizon} data-horizon="" />
+        <div className={s.beams} />
+        <div className={s.reef} data-coral="" />
+        <canvas className={s.current} data-current="" />
+        <div className={s.shade} />
+      </div>
+      <div className={s.inner}>
+        <div className={s.title}>
+          <p>
+            <Waves size={21} />
+            Services
+          </p>
+          <h2 id="service-heading">ご依頼いただけること</h2>
         </div>
-        <div className={s.lens} data-lens="" aria-hidden="true" />
-        <div className={s.ocean} data-ocean="">
-          <div aria-hidden="true" className={s.sea}>
-            <div className={s.horizon} data-horizon="" />
-            <div className={s.beams} data-beams="" />
-            <div className={s.reef} data-coral="" />
-            <div className={s.shade} />
-            <canvas className={s.current} data-current="" />
-            <div className={s.diver} data-diver="">
-              <div className={s.backup} />
-              <canvas data-mesh="" />
-            </div>
-            <div className={s.sheet} data-paper="">
-              <canvas data-ink="" />
-            </div>
-          </div>
-          <div className={s.note} data-note="">
-            <p className={s.chapter}>ご相談例　／　{example.scene}</p>
-            <h2>
-              {example.request[0]}
-              <br />
-              <em>{example.request[1]}</em>
-            </h2>
-            <div className={s.detail} data-detail="">
-              <p>
-                {example.intro[0]}
-                <br />
-                {example.intro[1]}
-                <br />
-                {example.intro[2]}
-              </p>
-              <button onClick={consult} aria-haspopup="dialog">
-                {example.action} <ArrowUpRight size={18} />
-              </button>
-            </div>
-          </div>
-          <a href="#demo" className={s.skip}>
-            デモを試す <ArrowDown size={16} />
-          </a>
-          <div aria-hidden="true" className={s.timeline}>
-            <span data-meter="" />
-          </div>
+        <div className={s.diver} data-diver="">
+          <canvas aria-hidden="true" data-mesh="" />
+          <button type="button" aria-haspopup="dialog" onClick={explore}>
+            <Rotate3D size={18} />
+            ホヌを回してみる
+          </button>
+        </div>
+        <div className={s.list}>
+          {services.map(({ title, copy, href }, i) => (
+            <a key={title} href={href}>
+              <span>0{i + 1}</span>
+              <div>
+                <h3>{title}</h3>
+                <p>{copy}</p>
+              </div>
+              <ArrowUpRight size={21} />
+            </a>
+          ))}
         </div>
       </div>
-    </div>
+    </section>
   );
 }

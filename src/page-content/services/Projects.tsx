@@ -2,9 +2,23 @@
 
 import { useEffect, useState } from 'react';
 import { ArrowRight, ArrowUpRight, Download } from 'lucide-react';
-import { projects, stageTitles, productStages, projectTerms } from '@/data/proposals';
+import {
+  projects as allProjects,
+  stageTitles,
+  productStages,
+  projectTerms,
+} from '@/data/proposals';
 import s from './services.module.css';
 
+const projects = ['sales', 'efficiency', 'operations', 'product'].map(
+  (id) => allProjects.find((item) => item.id === id)!,
+);
+const labels = {
+  sales: '見積もり・受注',
+  efficiency: '売上集計',
+  operations: '社内検索',
+  product: '新サービス',
+};
 export default function Projects() {
   const [current, setCurrent] = useState(0);
   const proposal = projects[current];
@@ -37,14 +51,13 @@ export default function Projects() {
   return (
     <section id="projects" className={s.enterprise} aria-labelledby="enterprise-heading">
       <div className={s.inner}>
-        <p className={s.label}>01 &amp; 02　/　Development</p>
+        <p className={s.label}>{product ? '02　/　新サービスの開発' : '01　/　業務の自動化'}</p>
         <h2 id="enterprise-heading">開発の流れと費用</h2>
         <div role="group" aria-label="開発テーマを選ぶ" className={s.switcher}>
-          {projects.map(({ id, title, lead }, i) => (
+          {projects.map(({ id }, i) => (
             <button key={id} type="button" aria-pressed={current === i} onClick={() => choose(i)}>
-              <small>{lead}</small>
               <span>
-                {id === 'efficiency' ? '売上集計の自動化' : title}
+                {labels[id]}
                 <ArrowRight size={17} />
               </span>
             </button>
@@ -52,7 +65,7 @@ export default function Projects() {
         </div>
         <div key={proposal.id} className={s.project} aria-live="polite" aria-atomic="true">
           <div className={s.summary}>
-            <p className={s.label}>ご相談例　/　{proposal.audience}</p>
+            <p className={s.label}>開発例　／　{proposal.audience}</p>
             <h3>{proposal.headline.replace('、', '、\n')}</h3>
             <p>{proposal.example}</p>
             <h4>最初に試すこと</h4>
@@ -62,7 +75,7 @@ export default function Projects() {
             </a>
             <h4>{product ? '販売後に見る数字' : '導入前後で比べる数字'}</h4>
             <p>{proposal.measure}</p>
-            <h4>開発を続けるかどうかの判断材料</h4>
+            <h4>本開発に進む判断基準</h4>
             <p>{proposal.gate}</p>
             <a
               href={'/briefs/' + proposal.id + '.pdf'}

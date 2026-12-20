@@ -15,9 +15,6 @@ export default function Honu() {
       previous = 0,
       t = 0,
       loading = false;
-    const section = el.closest('section')!;
-    const desktop = matchMedia('(min-width:1021px) and (min-height:560px)');
-    let position = -1;
     let renderer: ReturnType<typeof import('../voyage/hologram').createHologram>;
     const controls = honuControls(el, schedule);
     function schedule() {
@@ -30,18 +27,7 @@ export default function Honu() {
       const dt = Math.min(0.05, (time - previous) / 1000);
       previous = time;
       if (!reduced.matches) t += dt;
-      let scrub: number | undefined;
-      if (!reduced.matches && desktop.matches) {
-        const box = section.getBoundingClientRect();
-        const target = Math.min(
-          1,
-          Math.max(0, (innerHeight * 0.61 - box.top) / (box.height - innerHeight * 0.17)),
-        );
-        position =
-          position < 0 ? target : position + (target - position) * (1 - Math.exp(-dt * 13));
-        scrub = 2 * (1 - position * position * (3 - 2 * position));
-      }
-      const { angle, phase } = controls.update(dt, 0, reduced.matches, scrub);
+      const { angle, phase } = controls.update(dt, 0, reduced.matches);
       const { width, height, top } = canvas.getBoundingClientRect();
       if (!width || !height) return;
       const drift = reduced.matches
@@ -58,7 +44,7 @@ export default function Honu() {
         0,
         0,
         phase,
-        angle + drift * 0.8 + (scrub === undefined ? 0 : (position - 0.5) * 2.5),
+        angle + drift * 0.8,
         true,
       );
       if (!reduced.matches) schedule();

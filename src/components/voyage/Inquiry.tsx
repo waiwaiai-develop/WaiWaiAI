@@ -3,13 +3,13 @@ import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { leadEvent, type Entry } from '@/lib/leadEvents';
 import c from '../contact.module.css';
-import { showcases, findShowcase } from '@/data/showcase';
+import { findShowcase } from '@/data/showcase';
 import { findBusinessCase } from '@/data/businessCases';
 import { findIdea } from '@/data/ideas';
 import { projectOffers } from '../studio/offers';
 import ProjectScope, { withScope } from '@/components/ProjectScope';
 import { businessName, projects } from '@/data/proposals';
-import { firstMeeting, paths } from '@/data/support';
+import { firstMeeting, paths, starters } from '@/data/support';
 import type { RequestDraft } from './Workflow';
 import s from './voyage.module.css';
 
@@ -17,11 +17,13 @@ export default function Inquiry({
   active,
   draft,
   standalone = false,
+  reserve,
   entry = standalone ? 'contact' : 'voyage',
 }: {
   active: boolean;
   draft?: RequestDraft;
   standalone?: boolean;
+  reserve?: (plan?: string) => React.ReactNode;
   entry?: Entry;
 }) {
   const router = useRouter();
@@ -133,11 +135,14 @@ export default function Inquiry({
               </a>
             </>
           )}
+          {reserve?.(plan)}
           <div className={c.message}>
-            <label htmlFor="contact-message">相談したいこと</label>
+            <label htmlFor="contact-message">
+              {reserve ? 'メールで相談する' : '相談したいこと'}
+            </label>
             {standalone && !draft && (
               <span className={c.examples} role="group" aria-label="相談文の例を選ぶ">
-                {showcases.map((selected) => (
+                {starters.map((selected) => (
                   <button
                     type="button"
                     aria-pressed={plan === selected.id}
@@ -164,8 +169,8 @@ export default function Inquiry({
               id="contact-message"
               name="message"
               value={message}
-              placeholder="例　営業が提案書を書くのに半日かかります。商談の録音から作れませんか？"
-              rows={findBusinessCase(plan) ? 5 : 3}
+              placeholder="例　毎日、注文書の入力に3時間かかります。自動化できますか？"
+              rows={findBusinessCase(plan) ? 5 : draft ? 4 : 3}
               required
               onChange={(e) => {
                 setMessage(e.target.value);

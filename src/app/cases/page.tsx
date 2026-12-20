@@ -28,7 +28,7 @@ export default function CasesPage() {
           </p>
           <h1>事業別の開発例</h1>
           <p>
-            契約の更新漏れを防ぐ。店舗間で在庫を融通する。自社のアプリを販売する。
+            1支店での試作から全社への導入まで、どんな仕組みが必要になるのか。
             <br />
             架空の3社を例に、開発する機能と費用の決まり方をご紹介します。
           </p>
@@ -121,12 +121,29 @@ export default function CasesPage() {
       </div>
       <section id="salon" className={s.salon}>
         <div className={s.inner}>
-          <span>WaiWai AI の自社プロダクト</span>
+          <span>WaiWai AI の自社開発アプリ</span>
           <h2>{salon.project}</h2>
-          <p>{salon.problem}</p>
-          <p>{salon.solution}</p>
+          <p>
+            美容師とお客様が、同じ写真で髪色を見比べるアプリです。このアプリをベースに、貴社のブランドで美容室向けのサービスを提供できます。
+          </p>
+          <dl className={s.terms}>
+            <div>
+              <dt>接客で使える機能</dt>
+              <dd>髪色のシミュレーション、前回の施術記録の確認、店舗ごとの顧客管理</dd>
+            </div>
+            <div>
+              <dt>ご相談いただけること</dt>
+              <dd>ブランド名や画面の変更、独自の提案メニューの追加、既存の会員システムとの連携</dd>
+            </div>
+            <div>
+              <dt>費用と提供条件</dt>
+              <dd>
+                対象店舗数、変更する機能や画面、連携先、保守の範囲を伺い、個別にお見積もりします。
+              </dd>
+            </div>
+          </dl>
           <a href="/contact?plan=product#contact-form" className={s.consult}>
-            自社サービスのAI機能を相談する <ArrowRight size={17} />
+            自社ブランドでの提供を相談する <ArrowRight size={17} />
           </a>
         </div>
       </section>

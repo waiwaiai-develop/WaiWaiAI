@@ -16,11 +16,29 @@ import { showcases, type Showcase } from '@/data/showcase';
 import { leadEvent } from '@/lib/leadEvents';
 import s from './showcase.module.css';
 
-function Proposal({ done }: { done: boolean }) {
-  const [stores, setStores] = useState(3);
+type Screen = { step: number; choice: number; choose: (value: number) => void };
+function Proposal({ step, choice: stores, choose: setStores }: Screen) {
+  const done = step > 0;
+  if (step === 2)
+    return (
+      <>
+        <small>顧客台帳　／　商談の記録</small>
+        <h4>次の連絡は金曜日</h4>
+        <div className={s.response}>
+          <b>承認済みの提案</b>
+          {stores}店舗分の予約システム　月額{(8000 * stores).toLocaleString('ja-JP')}円
+        </div>
+        <p>
+          {stores === 3
+            ? 'まず3店舗で予約の重複を防げるかを確認。残り9店舗への導入時期は、試用後に相談。'
+            : '全12店舗で一括導入する場合の金額を提示。3店舗での先行導入も可能と伝える。'}
+        </p>
+        <small>担当者の予定に「見積書の送付」を追加しました。</small>
+      </>
+    );
   return done ? (
     <>
-      <small>提案書・見積書の下書き</small>
+      <small>予約システムの提案書・見積書（下書き）</small>
       <h4>12店舗の予約を一括管理</h4>
       <p>まず3店舗で予約の重複を防げるか確認し、残り9店舗へ順次導入します。</p>
       <div className={s.quote}>
@@ -32,10 +50,10 @@ function Proposal({ done }: { done: boolean }) {
         ))}
       </div>
       <div className={s.total}>
-        <span>月額 8,000円 × {stores}店</span>
+        <span>月額8,000円 × {stores}店</span>
         <strong>{(8000 * stores).toLocaleString('ja-JP')}円</strong>
       </div>
-      <small>顧客台帳に記録する予定　金曜までに見積もりを送付</small>
+      <small>顧客台帳の次回予定　金曜までに見積もりを送付</small>
     </>
   ) : (
     <>
@@ -61,8 +79,45 @@ function Proposal({ done }: { done: boolean }) {
   );
 }
 
-function Orders({ done }: { done: boolean }) {
-  const [split, setSplit] = useState(false);
+function Orders({ step }: Screen) {
+  const done = step > 0;
+  const split = step === 2;
+  if (step === 3)
+    return (
+      <>
+        <small>販売管理に登録　／　注文番号 PO-0428</small>
+        <h4>倉庫への出荷指示</h4>
+        <table>
+          <thead>
+            <tr>
+              <th>商品名</th>
+              <th>今回出荷</th>
+              <th>翌週出荷</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>コピー用紙 A4</td>
+              <td>20箱</td>
+              <td>—</td>
+            </tr>
+            <tr>
+              <td>角形封筒 2号</td>
+              <td>30箱</td>
+              <td>
+                <b>20箱</b>
+              </td>
+            </tr>
+            <tr>
+              <td>ラベルシール</td>
+              <td>12箱</td>
+              <td>—</td>
+            </tr>
+          </tbody>
+        </table>
+        <small>翌週分は受注残として管理し、入荷時に倉庫へ通知します。</small>
+      </>
+    );
   return (
     <>
       <small>{done ? '商品台帳・倉庫在庫との照合結果' : '受信した注文書　／　PDF'}</small>
@@ -103,10 +158,11 @@ function Orders({ done }: { done: boolean }) {
       )}
       {done ? (
         <>
-          <small>他の2品は出荷可能です。メールは自動送信されません。</small>
-          <button className={s.reply} type="button" onClick={() => setSplit(!split)}>
-            {split ? '在庫の確認に戻る' : '不足分を後日送る提案を見る'} <ArrowRight size={15} />
-          </button>
+          <small>
+            {split
+              ? '取引先が分納に同意したら、担当者が承認します。'
+              : '封筒が20箱不足しています。他の2品は出荷できます。'}
+          </small>
         </>
       ) : (
         <small>納品先　横浜物流センター　／　希望日　翌営業日</small>
@@ -115,88 +171,122 @@ function Orders({ done }: { done: boolean }) {
   );
 }
 
-function Coach({ done }: { done: boolean }) {
-  return done ? (
-    <>
-      <small>研修教材に沿ったフィードバック</small>
-      <h4>値下げの前に、理由を聞く</h4>
-      <p>
-        価格に反応して、すぐに値引きを提案しています。お客様が気にしているのは、予算の上限でしょうか。費用に見合う効果でしょうか。
-      </p>
-      <div className={s.response}>
-        <b>次はこう聞いてみましょう</b>「どの点で高いと感じられましたか？」
-      </div>
-    </>
-  ) : (
+function Coach({ step, choice, choose }: Screen) {
+  const asked = choice === 1;
+  if (step === 2)
+    return (
+      <>
+        <small>講師用の画面　／　受講者別の練習記録</small>
+        <h4>次回の研修で扱うテーマ</h4>
+        <div className={s.response}>
+          <b>価格交渉　全20人中{asked ? 7 : 8}人が値引きを即答</b>
+          相手の予算や導入の目的を聞いてから、金額を提案する練習をしましょう。
+        </div>
+        <small>講師は契約企業ごとに練習の履歴と苦手な場面を確認できます。</small>
+      </>
+    );
+  if (step === 1)
+    return (
+      <>
+        <small>研修教材に沿ったアドバイス</small>
+        <h4>{asked ? '相手の事情を聞き出せました' : '値下げの前に、理由を聞く'}</h4>
+        <p>
+          {asked
+            ? '予算の上限と、価格に見合う効果が見えないことは別の問題です。次は費用対効果の説明に進めます。'
+            : 'すぐに値引きを提案しています。予算に上限があるのか、費用に見合う効果が見えないのか、まず確かめましょう。'}
+        </p>
+        <div className={s.response}>
+          {asked ? (
+            <>
+              <b>お客様役のAI</b>
+              「実は、どのくらい経費が減るか説明できれば、社内の決裁は取れそうです」
+            </>
+          ) : (
+            <>
+              <b>次はこう聞いてみましょう</b>「どの点で高いと感じられましたか？」
+            </>
+          )}
+        </div>
+      </>
+    );
+  return (
     <>
       <small>営業研修　／　価格交渉の練習</small>
-      <h4>「予算を超えています」</h4>
+      <h4>どう返答しますか？</h4>
       <div className={s.speech}>
         <b>お客様役のAI</b>「月額10万円は少し高いですね。社内の決裁を取るのが難しそうです」
       </div>
-      <div className={s.response}>
-        <b>受講者</b>「では、月額8万円でいかがでしょうか？」
+      <div className={s.answers} role="group" aria-label="返答を選ぶ">
+        {['月額8万円でいかがでしょうか？', 'どの点で高いと感じられましたか？'].map((line, i) => (
+          <button key={line} type="button" aria-pressed={i === choice} onClick={() => choose(i)}>
+            {line}
+          </button>
+        ))}
       </div>
     </>
   );
 }
-
 const demos = {
-  proposal: {
-    icon: AudioLines,
-    component: Proposal,
-    run: '提案書と見積書を作る',
-    reset: '商談の録音に戻る',
-  },
   orders: {
     icon: FileText,
     component: Orders,
-    run: '注文書と在庫を照合する',
+    actions: ['注文書と在庫を照合する', '分納の確認メール案を見る', '分納を承認して出荷指示を作る'],
     reset: '注文書に戻る',
+  },
+  proposal: {
+    icon: AudioLines,
+    component: Proposal,
+    actions: ['提案書と見積書を作る', '承認して顧客台帳に記録する'],
+    reset: '商談の録音に戻る',
   },
   coach: {
     icon: MessagesSquare,
     component: Coach,
-    run: 'AIのアドバイスを見る',
-    reset: '商談の練習に戻る',
+    actions: ['AIのアドバイスを見る', '講師の管理画面を見る'],
+    reset: 'もう一度練習する',
   },
 };
 
 function Preview({ item }: { item: Showcase }) {
-  const [done, setDone] = useState(false);
-  const { icon: Icon, component: Sample, run, reset } = demos[item.id];
+  const [step, setStep] = useState(0);
+  const [choice, choose] = useState(item.id === 'proposal' ? 3 : 0);
+  const { icon: Icon, component: Sample, actions, reset } = demos[item.id];
+  const finished = step === actions.length;
   return (
     <div className={s.window}>
       <div className={s.bar}>
         <Icon size={20} />
         {item.scene}
-        <span>架空データのデモ</span>
+        <span>
+          デモ　{step + 1} / {actions.length + 1}
+        </span>
       </div>
       <div aria-live="polite" aria-atomic="true" className={s.content}>
-        <div key={String(done)} className={s.stage}>
-          <Sample done={done} />
+        <div key={step} className={s.stage}>
+          <Sample step={step} choice={choice} choose={choose} />
         </div>
       </div>
       <button
-        className={s.run}
         type="button"
+        className={s.run}
         onClick={() => {
-          if (!done) leadEvent('idea_demo', 'workflow', item.id);
-          setDone(!done);
+          if (!step) leadEvent('idea_demo', 'workflow', item.id);
+          setStep(finished ? 0 : step + 1);
         }}
       >
-        {done ? (
+        {finished ? (
           <>
             <RotateCcw size={16} />
             {reset}
           </>
         ) : (
           <>
-            {run}
+            {actions[step]}
             <ArrowRight size={18} />
           </>
         )}
       </button>
+      <p className={s.disclaimer}>架空のデータを使ったデモです。外部への送信はありません。</p>
     </div>
   );
 }
@@ -242,25 +332,27 @@ function Impact({ item }: { item: Showcase }) {
 export default function Examples({
   item,
   select,
+  back,
   contact,
 }: {
   item: Showcase;
   select: (example: Showcase) => void;
+  back: () => void;
   contact: (example: Showcase) => void;
 }) {
   const start = useRef<{ x: number; y: number } | null>(null);
   const index = showcases.indexOf(item);
   return (
-    <section id="demo" className={s.section} aria-label="システムの開発例">
+    <section className={s.section} aria-label="システムの開発例">
       <div className={s.inner}>
         <div className={s.intro}>
           <h2>
             <Waves size={22} />
             開発例
           </h2>
-          <a href="/cases">
-            ほかの開発例を見る <ArrowUpRight size={16} />
-          </a>
+          <button className={s.back} type="button" onClick={back}>
+            開発例の一覧に戻る
+          </button>
         </div>
         <div className={s.tabs} role="group" aria-label="開発例を選ぶ">
           {showcases.map((entry, i) => (
@@ -299,13 +391,13 @@ export default function Examples({
               {item.headline[1]}
             </h3>
             <p>{item.problem}</p>
-            <p>{item.build}</p>
           </div>
           <Preview item={item} />
           <div className={s.bottom}>
+            <p className={s.explanation}>{item.build}</p>
             <details>
               <summary>
-                試作で確かめること・費用の決まり方 <Plus size={17} />
+                試作の内容と見積もりの条件 <Plus size={17} />
               </summary>
               <p>
                 <Check size={17} />
