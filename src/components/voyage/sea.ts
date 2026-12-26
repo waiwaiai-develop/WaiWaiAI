@@ -289,7 +289,7 @@ export function mountSea(root: HTMLElement, onChapter: (i: number) => void) {
       const copy = copies[i];
       const fade = 1 - smooth((delta - 0.34) / 0.16);
       // Cancel the document motion while the camera eases between scenes.
-      const travel = Math.min(h, Math.max(0, (offsets[i + 1] ?? offsets[i] + h) - offsets[i] - h));
+      const travel = Math.min(h, Math.max(0, (offsets[i + 1] ?? offsets[i] + sections[i].offsetHeight) - offsets[i] - h));
       const relative = page - offsets[i];
       const offset =
         Math.max(-h, Math.min(h, relative - Math.min(travel, Math.max(0, relative)))) -
@@ -373,7 +373,7 @@ export function mountSea(root: HTMLElement, onChapter: (i: number) => void) {
           (1 + progress * 0.57) +
           ')';
     }
-    if (ctx && (progress < 5 || changed || moving)) {
+    if (ctx) {
       ctx.clearRect(0, 0, w, h);
       particles(ctx, w, h, t, reduced.matches ? current : progress, phone);
       reflections(ctx, w, h, t, reduced.matches ? current : progress, phone);
@@ -400,7 +400,7 @@ export function mountSea(root: HTMLElement, onChapter: (i: number) => void) {
         angle,
       );
     }
-    if (!reduced.matches && (progress < 5 || moving)) schedule();
+    if (!reduced.matches) schedule();
   }
 
   function pointer(e: PointerEvent) {

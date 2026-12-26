@@ -8,12 +8,9 @@ const chords = [
   [47, 54, 61, 62, 66, 73],
   [45, 52, 59, 61, 66, 76],
   [50, 57, 61, 66, 69, 74],
-  [47, 54, 62, 66, 69, 74],
 ];
 
-type Drum = React.RefObject<((hit: number) => void) | null>;
-
-function score(current: { current: number }, drum: Drum) {
+function score(current: { current: number }) {
   const context = new AudioContext();
   const master = context.createGain();
   master.gain.value = 0.28;
@@ -69,31 +66,11 @@ function score(current: { current: number }, drum: Drum) {
     osc.stop(start + length);
   }
 
-  // Drive the percussion from the same clock as the footwork. The
-  // short pitch drop models the initial attack of a stretched drum skin.
-  const accents = [1, 0, 0.38, 0.28, 0.76, 0, 0.46, 0, 1, 0.3, 0, 0.38, 0.8, 0.24, 0.5, 0.4];
-  drum.current = (hit) => {
-    const strength = accents[hit % accents.length];
-    if (current.current !== 5 || !strength || document.hidden) return;
-    const start = context.currentTime;
-    const base = strength > 0.6 ? 92 : 169;
-    const osc = context.createOscillator();
-    const gain = context.createGain();
-    osc.frequency.setValueAtTime(base * 2.1, start);
-    osc.frequency.exponentialRampToValueAtTime(base, start + 0.065);
-    gain.gain.setValueAtTime(0.0001, start);
-    gain.gain.linearRampToValueAtTime(strength * 0.5, start + 0.005);
-    gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.37);
-    osc.connect(gain).connect(master);
-    osc.start(start);
-    osc.stop(start + 0.38);
-  };
-
   let beat = 0;
   const play = () => {
     if (document.hidden) return;
     surf.gain.setTargetAtTime(
-      [0.7, 1, 0.12, 0.05, 1, 0.42][current.current],
+      [0.7, 1, 0.12, 0.05, 1][current.current],
       context.currentTime,
       0.74,
     );
@@ -118,7 +95,6 @@ function score(current: { current: number }, drum: Drum) {
   document.addEventListener('visibilitychange', visibility);
   void context.resume();
   return () => {
-    drum.current = null;
     clearInterval(timer);
     document.removeEventListener('visibilitychange', visibility);
     master.gain.setTargetAtTime(0, context.currentTime, 0.055);
@@ -127,7 +103,7 @@ function score(current: { current: number }, drum: Drum) {
   };
 }
 
-export default function Sound({ chapter, drum }: { chapter: number; drum: Drum }) {
+export default function Sound({ chapter }: { chapter: number }) {
   const current = useRef(chapter);
   const stop = useRef<(() => void) | null>(null);
   const [on, setOn] = useState(false);
@@ -142,7 +118,7 @@ export default function Sound({ chapter, drum }: { chapter: number; drum: Drum }
       stop.current();
       stop.current = null;
     } else {
-      stop.current = score(current, drum);
+      stop.current = score(current);
     }
     setOn(!!stop.current);
   }

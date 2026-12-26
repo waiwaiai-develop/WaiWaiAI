@@ -104,3 +104,28 @@ test(
     }
   },
 );
+
+test('the film ends in the underwater city and the voyage ends at the company section',
+  { skip: !existsSync(entry) && 'Run the production build first' },
+  () => {
+    const home = readFileSync(entry, 'utf8');
+    const voyage = readFileSync(join(root, '.next/server/app/voyage.html'), 'utf8');
+    for (const page of [home, voyage]) {
+      assert.doesNotMatch(page, /href="#fire"|id="fire"|ファイヤーダンス|火の舞|Fire dance/i);
+    }
+    assert.match(home, /海底都市/);
+    assert.match(home, /ホヌと海を旅する（16秒）/);
+    assert.match(voyage, /href="#company"/);
+    for (const name of ['wide', 'portrait']) {
+      const bytes = readFileSync(join(root, 'public/film', name + '.mp4'));
+      const header = bytes.indexOf('mvhd');
+      assert.ok(header > 0);
+      const offset = header + (bytes[header + 4] === 1 ? 24 : 16);
+      const units = bytes.readUInt32BE(offset);
+      const ticks = bytes[header + 4] === 1
+        ? Number(bytes.readBigUInt64BE(offset + 4))
+        : bytes.readUInt32BE(offset + 4);
+      assert.equal(ticks / units, 16);
+    }
+  },
+);

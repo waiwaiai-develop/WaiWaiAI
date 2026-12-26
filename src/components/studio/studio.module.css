@@ -886,15 +886,7 @@
   max-width: 35em;
 }
 
-.site [id='fire'] {
-  scroll-margin-top: -26px;
-}
-@media (max-width: 720px) {
-  .site [id='fire'] {
-    scroll-margin-top: -8px;
-  }
-}
-.fireLink {
+.voyageLink {
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -904,12 +896,12 @@
   font-size: 14px;
   color: var(--ww-blue);
 }
-.fireLink:hover {
+.voyageLink:hover {
   text-decoration: underline;
   text-underline-offset: 5px;
 }
 @media (max-width: 580px) {
-  .fireLink {
+  .voyageLink {
     display: flex;
     width: fit-content;
     margin-left: 0;

@@ -21,7 +21,6 @@ import BrandMessage from '../BrandMessage';
 import SupportDetail from './SupportDetail';
 import { mountSea } from './sea';
 import Sound from './Sound';
-import FireShow from '../fire/FireShow';
 import Inquiry from './Inquiry';
 import { Estimate, Workflow, type RequestDraft } from './Workflow';
 import s from './voyage.module.css';
@@ -32,7 +31,6 @@ const chapters = [
   { id: 'services', label: 'Services', name: 'サービス・料金' },
   { id: 'works', label: 'Product', name: '自社プロダクト' },
   { id: 'company', label: 'Company', name: '会社情報' },
-  { id: 'fire', label: 'Sunset', name: 'ファイヤーダンス' },
 ];
 
 const values = [
@@ -123,7 +121,6 @@ function Label({ children }: { children: string }) {
 export default function Voyage() {
   const root = useRef<HTMLDivElement>(null);
   const modal = useRef<HTMLDialogElement>(null);
-  const drum = useRef<((hit: number) => void) | null>(null);
   const [chapter, setChapter] = useState(0);
   const [panel, setPanel] = useState<Panel | null>(null);
   const last = chapter === chapters.length - 1;
@@ -237,7 +234,6 @@ export default function Voyage() {
             className={s.plate}
           />
         </div>
-        <div className={s.layer} data-scene="fire" />
         <div className={s.diver} data-diver="">
           <div className={s.honu}>
             <Image
@@ -280,7 +276,7 @@ export default function Voyage() {
           />
         </Link>
         <nav aria-label="メインメニュー" className={s.nav}>
-          {chapters.slice(1, -1).map(({ id, name }, i) => (
+          {chapters.slice(1).map(({ id, name }, i) => (
             <a key={id} href={'#' + id} aria-current={chapter === i + 1 ? 'location' : undefined}>
               {name}
             </a>
@@ -317,9 +313,9 @@ export default function Voyage() {
       <div className={s.controls}>
         <a className={s.scroll} href={'#' + chapters[last ? 0 : chapter + 1].id}>
           <span>{last ? <ArrowUp /> : <ArrowDown />}</span>
-          {last ? 'Back to top' : chapter === 4 ? 'Fire dance' : 'Scroll to explore'}
+          {last ? 'Back to top' : 'Scroll to explore'}
         </a>
-        <Sound chapter={chapter} drum={drum} />
+        <Sound chapter={chapter} />
       </div>
 
       <section className={s.chapter} id="top" aria-labelledby="voyage-title">
@@ -482,10 +478,6 @@ export default function Voyage() {
           </Link>
           <small>© WaiWai AI Inc.</small>
         </footer>
-      </section>
-
-      <section className={s.chapter} id="fire" aria-label="浜辺のファイヤーダンス">
-        <FireShow voyage active={last} beat={drum} />
       </section>
 
       <dialog

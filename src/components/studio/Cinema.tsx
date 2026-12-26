@@ -12,12 +12,12 @@ const titleFace = localFont({
   adjustFontFallback: false,
 });
 
+const filmSeconds = 16;
 const chapters = [
   [0, 'ワイキキ'],
   [2.65, 'ホヌ'],
   [6.8, '海の中'],
   [12, '海底都市'],
-  [17.3, '火の舞'],
 ] as const;
 
 export default function Cinema() {
@@ -35,7 +35,7 @@ export default function Cinema() {
     const vid = player.current!;
     const portrait = matchMedia('(orientation: portrait)');
     const dispose = lightWater(water, screen);
-    const source = () => (portrait.matches ? '/film/portrait.mp4' : '/film/wide.mp4');
+    const source = () => (portrait.matches ? '/film/portrait.mp4?v=2' : '/film/wide.mp4?v=2');
     const rotate = () => {
       if (!screen.open) return;
       const point = vid.currentTime;
@@ -117,12 +117,12 @@ export default function Cinema() {
           className={s.watch}
           href="#film"
           aria-haspopup="dialog"
-          aria-label="ブランドムービーを再生　ホヌと海を旅する（22秒）"
+          aria-label={`ブランドムービーを再生　ホヌと海を旅する（${filmSeconds}秒）`}
         >
           <span>
             <Play size={13} fill="currentColor" />
           </span>
-          Brand Film <b>0:22</b>
+          Brand Film <b>0:{filmSeconds}</b>
         </a>
       </div>
       <dialog
@@ -150,7 +150,7 @@ export default function Cinema() {
           muted
           preload="none"
           poster="/voyage/waikiki-day.webp"
-          aria-label="ワイキキの波からガラスのホヌが飛び出し、海に潜るとAI社員の住む海底都市へ。最後は夕暮れの浜辺でファイヤーダンス。音声なし"
+          aria-label="ワイキキの波からガラスのホヌが飛び出し、海に潜るとAI社員の住む海底都市へ。音声なし"
           onError={() => fail(true)}
           onPlay={() => play(true)}
           onPause={() => play(false)}
@@ -166,12 +166,12 @@ export default function Cinema() {
             onClick={() => {
               if (playing) {
                 player.current!.pause();
-              } else start(time > 21.6 ? 0 : undefined);
+              } else start(time >= filmSeconds ? 0 : undefined);
             }}
           >
             {playing ? (
               <Pause size={19} />
-            ) : time > 21.6 ? (
+            ) : time >= filmSeconds ? (
               <RotateCcw size={19} />
             ) : (
               <Play size={19} fill="currentColor" />
@@ -181,7 +181,7 @@ export default function Cinema() {
             <p>映像を読み込めませんでした。再生ボタンで再試行できます。</p>
           ) : (
             chapters.map(([at, label], i) => {
-              const next = chapters[i + 1]?.[0] ?? 22;
+              const next = chapters[i + 1]?.[0] ?? filmSeconds;
               return (
                 <button
                   key={at}

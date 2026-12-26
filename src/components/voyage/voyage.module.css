@@ -2415,10 +2415,3 @@
   margin-top: 1.25em;
   align-items: center;
 }
-
-.layer[data-scene='fire'] {
-  background: #210e24;
-}
-.chapter[id='fire'] {
-  padding: 0;
-}

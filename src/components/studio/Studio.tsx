@@ -13,7 +13,6 @@ import {
   Plus,
   X,
   Waves,
-  Flame,
   Play,
 } from 'lucide-react';
 import { businessName, proposals, findProject, type Project } from '@/data/proposals';
@@ -31,7 +30,6 @@ import { caseFor, findBusinessCase, type BusinessCase } from '@/data/businessCas
 import { findIdea } from '@/data/ideas';
 import IdeaGallery from './IdeaGallery';
 import Honu from './Honu';
-import FireShow from '../fire/FireShow';
 import Dive from './Dive';
 import Office from './Office';
 import BrandMessage from '../BrandMessage';
@@ -480,12 +478,9 @@ export default function Studio() {
               <a className={s.film} href="/company">
                 会社情報・代表紹介 <ArrowUpRight size={15} />
               </a>
-              <a className={s.fireLink} href="/voyage">
+              <a className={s.voyageLink} href="/voyage">
                 <Play size={15} fill="currentColor" />
                 ホヌと海を旅する <ArrowUpRight size={15} />
-              </a>
-              <a className={s.fireLink} href="#fire">
-                <Flame size={17} /> ファイヤーダンスを見る
               </a>
             </div>
             <dl>
@@ -533,9 +528,6 @@ export default function Studio() {
               </a>
             </div>
           </div>
-        </section>
-        <section id="fire" aria-label="浜辺のファイヤーダンス">
-          <FireShow />
         </section>
       </div>
       <footer className={s.foot}>
