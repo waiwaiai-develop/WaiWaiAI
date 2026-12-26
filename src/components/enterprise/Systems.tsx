@@ -2,10 +2,9 @@ import { useCallback, useRef, useEffect, useState, type ReactNode } from 'react'
 import {
   ArrowRight,
   RotateCcw,
-  Factory,
+  ArrowUpRight,
   Building2,
   Store,
-  GraduationCap,
   Check,
   CalendarCheck2,
   Boxes,
@@ -771,7 +770,12 @@ function Academy({ record }: RecordBudget) {
 }
 
 const workspaces = [FactoryDesk, PropertyDesk, Chain, Academy];
-const icons = [Factory, Building2, Store, GraduationCap];
+const instructions = [
+  '注文数量を変えて、粗利と納期を比べてみてください。',
+  '家賃の上限を変えて、物件の提案から内見後の連絡まで試せます。',
+  '在庫の移動数と残業時間を変えると、全店の利益が変わります。',
+  '商談練習を試したあと、契約企業数と月額料金から利益を試算できます。',
+];
 export default function Systems({ contact }: { contact: (item: Sector) => void }) {
   const [selected, select] = useState(0),
     [key, reset] = useState(0);
@@ -797,11 +801,14 @@ export default function Systems({ contact }: { contact: (item: Sector) => void }
   }, []);
   return (
     <section data-systems="" className={s.main} aria-label="業種別の開発例">
-      <h2>業種別の開発例</h2>
-      <p>業種を選んで、仕事の流れと投資の回収期間を試せます。架空の会社の例です。</p>
+      <div className={s.overview}>
+        <h2>業種別の開発例</h2>
+        <a href="/ai-check">
+          自社の導入効果を試算する <ArrowUpRight size={17} strokeWidth={1.6} />
+        </a>
+      </div>
       <div className={s.tabs} data-sector="" role="group" aria-label="業種">
         {systems.map((it, i) => {
-          const Icon = icons[i];
           return (
             <button
               key={it.id}
@@ -815,23 +822,30 @@ export default function Systems({ contact }: { contact: (item: Sector) => void }
                 leadEvent('project_selected', 'workflow', it.id);
               }}
             >
-              <Icon size={20} />
+              <span aria-hidden="true">0{i + 1}</span>
               {it.label}
             </button>
           );
         })}
       </div>
-      <div className={s.pitch}>
-        <h3>
-          {item.headline.split('、')[0]}、<wbr />
-          {item.headline.split('、')[1]}
-        </h3>
-        <p>{item.prompt}</p>
+      <div key={item.id} className={s.pitch}>
+        <div className={s.scene} data-case={item.id} aria-hidden="true" />
+        <div className={s.caption}>
+          <h3>
+            {item.headline.split('、')[0]}、<br />
+            {item.headline.split('、')[1]}
+          </h3>
+          <p>{item.prompt}</p>
+        </div>
+      </div>
+      <div className={s.guide}>
+        <p>{instructions[selected]}</p>
+        <small>架空の会社のデータを使った操作デモです。</small>
       </div>
       <div className={s.board}>
         <div className={s.head}>
           <span>{item.name}</span>
-          <small>操作デモ</small>
+
           <button onClick={() => reset((n) => n + 1)}>
             <RotateCcw size={15} />
             やり直す

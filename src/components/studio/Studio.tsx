@@ -238,7 +238,7 @@ export default function Studio() {
             aria-haspopup="dialog"
             onClick={() => request('header', inquiry)}
           >
-            無料相談
+            無料相談 <ArrowUpRight size={17} strokeWidth={1.6}/>
           </button>
           <button
             className={s.menu}

@@ -28,7 +28,7 @@
   overflow-x: clip;
   isolation: isolate;
 }
-.site :is(h1, h2, h3, h4) {
+.site :is(h2, h3, h4) {
   font-family: var(--sans);
   font-weight: 600;
   line-height: 1.32;
@@ -68,11 +68,23 @@
   backdrop-filter: saturate(155%) blur(20px);
   transition: box-shadow 0.32s;
 }
+.header[data-raised='false'] {
+  background:transparent;
+  color:white;
+  backdrop-filter:none;
+  padding-block:clamp(8px,1.35vw,24px);
+}
+.header[data-raised='false'] .logo {filter:brightness(0) invert(1);}
+.header[data-raised='false'] .headInner nav a:hover {color:white;text-decoration:underline;text-underline-offset:7px}
+.header[data-raised='false'] .contactNav {background:transparent;border:1px solid #ffffffaa;}
+.header[data-raised='false'] .contactNav:hover {background:white;color:#002945}
+.header[data-raised='true'] .contactNav {background:#073954;}
+.header[data-raised='true'] .contactNav:hover {background:#005677;}
 .header[data-raised='true'] {
   box-shadow: 0 1px #00000016;
 }
 .headInner {
-  width: min(90%, 1120px);
+  width: min(90%, 1680px);
   margin-inline: auto;
   height: 60px;
   display: flex;
@@ -80,11 +92,11 @@
   justify-content: space-between;
 }
 .logo {
-  width: 134px;
+  width: 148px;
 }
 .headInner nav {
   display: flex;
-  gap: clamp(26px, 3vw, 50px);
+  margin-left:auto; margin-right:clamp(30px,4.4vw,90px); gap:clamp(20px,2.55vw,54px); letter-spacing:.05em;
   font-size: 13px;
   font-weight: 500;
   white-space: nowrap;
@@ -112,7 +124,8 @@
 }
 .contactNav {
   padding: 0 1.33em;
-  min-height: 34px;
+  min-height: 42px;
+  gap:.8em;letter-spacing:.06em;
   font-size: 13px;
 }
 .primary {
@@ -617,8 +630,8 @@
     width: 115px;
   }
   .contactNav {
-    min-height: 32px;
-    padding-inline: 1.2em;
+    min-height: 38px;gap:.45em;
+    padding-inline: 1.05em;
   }
   .site h2 {
     font-size: clamp(26px, 7.1vw, 34px);
@@ -798,7 +811,7 @@
 @media screen and (min-width: 1021px) and (min-height: 560px) and (prefers-reduced-motion: no-preference) {
   .header {
     transition:
-      background-color 0.22s,
+      background-color 0.22s,padding 0.28s,
       box-shadow 0.35s;
   }
   .header .logo {

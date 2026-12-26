@@ -87,3 +87,20 @@ test('silent portrait and landscape movies have progressive playback metadata', 
     assert.equal(file.includes('soun'), false);
   }
 });
+
+const entry = join(root, '.next/server/app/index.html');
+test(
+  'the brand statement and demo link precede an optional movie with no eager video download',
+  { skip: !existsSync(entry) && 'Run the production build first' },
+  () => {
+    const page = readFileSync(entry, 'utf8');
+    const hero = page.match(/<section id="top".*?<\/section>/s)?.[0] ?? '';
+    assert.match(hero, /<h1[^>]*>.*AIを味方に、.*未来を豊かに。.*<\/h1>/s);
+    assert.match(hero, /href="#demo".*href="#film".*<dialog id="film"/s);
+    assert.match(hero, /<video [^>]*preload="none"/);
+    assert.doesNotMatch(hero, /<video[^>]*(?:src=|autoPlay|autoplay)/);
+    for (const name of ['honu', 'honu-portrait', 'sectors']) {
+      assert.ok(existsSync(join(root,'public/film',name + '.webp')));
+    }
+  },
+);

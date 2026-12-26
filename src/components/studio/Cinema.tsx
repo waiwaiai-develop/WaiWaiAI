@@ -1,7 +1,16 @@
-import Image from 'next/image';
-import { useRef, useEffect, useState } from 'react';
-import { ArrowDown, ArrowRight, Pause, Play, RotateCcw } from 'lucide-react';
+import localFont from 'next/font/local';
+import { useEffect, useRef, useState } from 'react';
+import { ArrowDown, Pause, Play, RotateCcw, X } from 'lucide-react';
+import BrandMessage from '../BrandMessage';
+import { lightWater } from './lightWater';
 import s from './cinema.module.css';
+
+const titleFace = localFont({
+  src: '../voyage/noto-serif-jp.woff2',
+  weight: '500',
+  display: 'swap',
+  adjustFontFallback: false,
+});
 
 const chapters = [
   [0, 'ワイキキ'],
@@ -11,143 +20,54 @@ const chapters = [
   [17.3, '火の舞'],
 ] as const;
 
-// Independent spray particles follow ballistic arcs between the viewer and the beach.
-function spray(canvas: HTMLCanvasElement) {
-  const c = canvas.getContext('2d');
-  if (!c) return () => {};
-  const motion = matchMedia('(prefers-reduced-motion: reduce)');
-  let visible = false,
-    frame = 0,
-    then = 0;
-  const drops = Array.from({ length: 215 }, () => [
-    Math.random(),
-    Math.random(),
-    Math.random(),
-    Math.random(),
-  ]);
-  const size = () => {
-    canvas.width = canvas.clientWidth * 1.3;
-    canvas.height = canvas.clientHeight * 1.3;
-  };
-  const ro = new ResizeObserver(size);
-  ro.observe(canvas);
-  function paint(ms: number) {
-    if (!visible || motion.matches || document.hidden) {
-      frame = 0;
-      return;
-    }
-    frame = requestAnimationFrame(paint);
-    if (ms - then < 31) return;
-    then = ms;
-    const w = canvas.width,
-      h = canvas.height;
-    c!.clearRect(0, 0, w, h);
-    for (const [seed, k, q, f] of drops) {
-      const t = (ms * 0.00045 * (0.8 + q) + seed) % 1,
-        glint = k < 0.41;
-      const x = glint ? w * seed : w * (0.72 + (k - 0.72) * 0.69 + (f - 0.5) * t * 0.3);
-      const y = glint
-        ? h * (0.72 + q * 0.26 + 0.023 * Math.sin(t * 6.28))
-        : h * (0.79 - 0.13 * f - (0.6 + q * 1.75) * t * (1 - t));
-      const r = (0.0008 + q * q * 0.0022) * h;
-      c!.globalAlpha = Math.sin(t * Math.PI) ** (glint ? 14 : 2) * 0.92;
-      c!.fillStyle = '#ffffff';
-      c!.beginPath();
-      c!.ellipse(x, y, r * (glint ? 5 : 1), r, 0, 0, Math.PI * 2);
-      c!.fill();
-      if (glint && q > 0.64) c!.fillRect(x - r * 0.36, y - 4 * r, r * 0.72, r * 8);
-    }
-  }
-  const sync = () => {
-    if (!visible || motion.matches || document.hidden) {
-      cancelAnimationFrame(frame);
-      frame = 0;
-      c.clearRect(0, 0, canvas.width, canvas.height);
-    } else if (!frame) frame = requestAnimationFrame(paint);
-  };
-  const io = new IntersectionObserver(([entry]) => {
-    visible = entry.isIntersecting;
-    sync();
-  });
-  io.observe(canvas);
-  motion.addEventListener('change', sync);
-  document.addEventListener('visibilitychange', sync);
-  return () => {
-    motion.removeEventListener('change', sync);
-    document.removeEventListener('visibilitychange', sync);
-    io.disconnect();
-    ro.disconnect();
-    cancelAnimationFrame(frame);
-  };
-}
-
 export default function Cinema() {
-  const root = useRef<HTMLElement>(null),
-    player = useRef<HTMLVideoElement>(null),
-    drops = useRef<HTMLCanvasElement>(null);
-  const manual = useRef<boolean | undefined>(undefined);
-  const [playing, play] = useState(false),
-    [time, stamp] = useState(0),
-    [error, fail] = useState(false);
+  const player = useRef<HTMLVideoElement>(null);
+  const film = useRef<HTMLDialogElement>(null);
+  const light = useRef<HTMLCanvasElement>(null);
+  const [playing, play] = useState(false);
+  const [time, stamp] = useState(0);
+  const [error, fail] = useState(false);
+  const [still, setStill] = useState(false);
+
   useEffect(() => {
-    const node = root.current!,
-      vid = player.current!,
-      motion = matchMedia('(prefers-reduced-motion: reduce)');
-    const dispose = spray(drops.current!);
-    let active = false;
-    const sync = () => {
-      if (
-        active &&
-        !document.hidden &&
-        !vid.ended &&
-        (manual.current ??
-          (!motion.matches &&
-            !(navigator as Navigator & { connection?: { saveData: boolean } }).connection
-              ?.saveData))
-      ) {
-        void vid.play().catch(() => {});
-      } else vid.pause();
-    };
+    const water = light.current!;
+    const screen = film.current!;
+    const vid = player.current!;
     const portrait = matchMedia('(orientation: portrait)');
-    // Select the actual asset in JS: some WebKit versions ignore source media on video.
-    function chooseFilm() {
+    const dispose = lightWater(water, screen);
+    const source = () => (portrait.matches ? '/film/portrait.mp4' : '/film/wide.mp4');
+    const rotate = () => {
+      if (!screen.open) return;
       const point = vid.currentTime;
-      const ended = vid.ended;
-      const wasPlaying = !vid.paused;
-      vid.src = portrait.matches ? '/film/portrait.mp4' : '/film/wide.mp4';
-      if (point > 0) {
-        vid.currentTime = point;
-        if (!ended && wasPlaying && active) sync();
+      const resume = !vid.paused;
+      vid.src = source();
+      vid.currentTime = point;
+      if (resume) void vid.play().catch(() => {});
+    };
+    const sync = () => {
+      if (location.hash !== '#film') {
+        if (screen.open) screen.close();
+        return;
       }
-    }
-    chooseFilm();
-    portrait.addEventListener('change', chooseFilm);
-    const io = new IntersectionObserver(
-      ([entry]) => {
-        active = entry.intersectionRatio >= 0.52;
-        sync();
-      },
-      { threshold: [0, 0.52] },
-    );
-    io.observe(node.querySelector('#film')!);
-    const cover = node.querySelector<HTMLElement>('[data-cover]')!;
-    function scroll() {
-      const top = node.getBoundingClientRect().top;
-      const p = Math.min(1, Math.max(0, -top / (node.offsetHeight - cover.offsetHeight)));
-      cover.style.setProperty('--exit', String(motion.matches ? 0 : p));
-    }
-    scroll();
-    window.addEventListener('scroll', scroll, { passive: true });
-    motion.addEventListener('change', sync);
-    document.addEventListener('visibilitychange', sync);
+      if (screen.open) return;
+      screen.showModal();
+      vid.src = source();
+      fail(false);
+      void vid.play().catch(() => {});
+    };
+    const hide = () => {
+      if (document.hidden) vid.pause();
+    };
+    sync();
+    portrait.addEventListener('change', rotate);
+    window.addEventListener('hashchange', sync);
+    document.addEventListener('visibilitychange', hide);
     return () => {
       dispose();
-      portrait.removeEventListener('change', chooseFilm);
-      io.disconnect();
+      portrait.removeEventListener('change', rotate);
+      window.removeEventListener('hashchange', sync);
+      document.removeEventListener('visibilitychange', hide);
       vid.pause();
-      window.removeEventListener('scroll', scroll);
-      motion.removeEventListener('change', sync);
-      document.removeEventListener('visibilitychange', sync);
     };
   }, []);
   function start(at?: number) {
@@ -157,51 +77,73 @@ export default function Cinema() {
       vid.load();
     }
     if (at !== undefined) vid.currentTime = at;
-    manual.current = true;
     void vid.play().catch(() => {});
   }
   return (
-    <section id="top" className={s.top} ref={root}>
-      <div className={s.cover} data-cover="">
-        <div className={s.seascape}>
-          <Image
-            src="/film/breach.webp"
-            alt="ワイキキの海面から水しぶきを上げて跳ぶガラスのホヌ"
-            fill
-            priority
-            unoptimized
-          />
-          <canvas aria-hidden="true" ref={drops} />
-        </div>
-        <div className={s.intro}>
-          <h1>
-            <small>業務システムの受託開発・AI導入支援</small>あなたの会社に、<em>AI社員を。</em>
-          </h1>
-          <p>
-            LINEやSlackで、在庫確認も日報作成も。
-            <br />
-            開発から導入後の改善まで、
-            <wbr />
-            お任せください。
-          </p>
-          <div className={s.links}>
-            <a href="#demo">
-              開発例を試す <ArrowDown size={17} />
-            </a>
-            <a href="/ai-check">無料で導入効果を試算</a>
-          </div>
-          <a className={s.office} href="#ai-office">
-            AI社員を見る <ArrowRight size={15} />
-          </a>
-        </div>
-        <a className={s.watch} href="#film" onClick={() => start(0)}>
-          <span>
-            <Play size={17} fill="currentColor" />
-          </span>
-          ホヌと海を旅する <b>0:22</b>
+    <section id="top" className={s.top} data-still={still}>
+      <div className={s.seascape} aria-hidden="true">
+        <picture>
+          <source media="(max-aspect-ratio: 3/5)" srcSet="/film/honu-portrait.webp" />
+          <img src="/film/honu.webp" alt="" fetchPriority="high" width="1672" height="941" />
+        </picture>
+        <canvas ref={light} />
+      </div>
+      <div className={s.intro}>
+        <h1 className={titleFace.className}>
+          <small>業務システムの受託開発・AI導入支援</small>
+          <BrandMessage />
+        </h1>
+        <p>
+          受注と在庫をつなぐ業務システムも、
+          <br />
+          AIを相手に商談を練習できるサービスも。
+          <br />
+          企画から開発、導入後の改善まで承ります。
+        </p>
+        <a className={s.action} href="#demo">
+          業種別の開発例を見る <ArrowDown size={19} strokeWidth={1.5} />
         </a>
       </div>
-      <div id="film" className={s.film} aria-label="ホヌと海を旅する" role="region">
+      <div className={s.controls}>
+        <button
+          className={s.motion}
+          type="button"
+          aria-label={still ? '背景の動きを再開' : '背景の動きを一時停止'}
+          onClick={() => setStill(!still)}
+        >
+          {still ? <Play size={14} fill="currentColor" /> : <Pause size={14} fill="currentColor" />}
+        </button>
+        <a
+          className={s.watch}
+          href="#film"
+          aria-haspopup="dialog"
+          aria-label="ブランドムービーを再生　ホヌと海を旅する（22秒）"
+        >
+          <span>
+            <Play size={13} fill="currentColor" />
+          </span>
+          Brand Film <b>0:22</b>
+        </a>
+      </div>
+      <dialog
+        id="film"
+        className={s.film}
+        ref={film}
+        aria-label="ホヌと海を旅する"
+        onClose={() => {
+          player.current!.pause();
+          if (location.hash === '#film')
+            history.replaceState(null, '', location.pathname + location.search);
+        }}
+      >
+        <button
+          className={s.close}
+          type="button"
+          aria-label="映像を閉じる"
+          onClick={() => film.current?.close()}
+        >
+          <X size={24} />
+        </button>
         <video
           ref={player}
           playsInline
@@ -214,7 +156,7 @@ export default function Cinema() {
           onPause={() => play(false)}
           onTimeUpdate={(e) => stamp(e.currentTarget.currentTime)}
         />
-        <a href="#demo" className={s.skip}>
+        <a href="#demo" className={s.skip} onClick={() => film.current?.close()}>
           開発例へ <ArrowDown size={16} />
         </a>
         <div className={s.player}>
@@ -223,7 +165,6 @@ export default function Cinema() {
             aria-label={playing ? '映像を一時停止' : '映像を再生'}
             onClick={() => {
               if (playing) {
-                manual.current = false;
                 player.current!.pause();
               } else start(time > 21.6 ? 0 : undefined);
             }}
@@ -262,7 +203,7 @@ export default function Cinema() {
             })
           )}
         </div>
-      </div>
+      </dialog>
     </section>
   );
 }

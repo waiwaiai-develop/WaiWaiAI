@@ -201,14 +201,14 @@ export default function Office({ contact }: { contact: Contact }) {
       <div className={s.content}>
         <div className={s.heading}>
           <h2 id="office-title">
-            いつものチャットで、
+            あなたの会社に、
             <wbr />
-            AI社員に頼む。
+            AI社員を。
           </h2>
           <p>
-            LINE公式アカウント、LINE WORKS、Slackと、
+            LINE公式アカウント、LINE WORKS、Slackで、
             <wbr />
-            御社の業務システムをつなぎます。
+            在庫の確認や日報の作成を頼めます。
           </p>
         </div>
         <div className={s.showcase}>

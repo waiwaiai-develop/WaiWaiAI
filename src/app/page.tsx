@@ -4,7 +4,7 @@ import Studio from '@/components/studio/Studio';
 const title = 'WaiWai AI 株式会社｜AIシステム開発・コンサルティング';
 const description =
   '受注処理や見積書の作成を自動化するシステムと、自社ブランドで販売するAIアプリを企画から一緒につくります。開発を担当する代表の久保田に、初回60分無料でご相談いただけます。';
-const images = ['https://www.waiwaiai.com/film/breach.webp'];
+const images = ['https://www.waiwaiai.com/film/honu.webp'];
 const canonical = 'https://www.waiwaiai.com/';
 
 export const metadata: Metadata = {
