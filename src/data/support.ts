@@ -103,8 +103,7 @@ export const starters = [
   {
     id: 'automation',
     label: '手入力を減らしたい',
-    message:
-      '同じ内容を何度も入力しています。今使っているソフトのまま、手入力を減らせますか？',
+    message: '同じ内容を何度も入力しています。今使っているソフトのまま、手入力を減らせますか？',
   },
   {
     id: 'application',
@@ -115,16 +114,73 @@ export const starters = [
   {
     id: 'consulting',
     label: 'AI導入',
-    message: '今の仕事のどこにAIを使えるか知りたいです。かかる費用と、どのくらい時間が減るかを調べてもらえますか？',
+    message:
+      '今の仕事のどこにAIを使えるか知りたいです。かかる費用と、どのくらい時間が減るかを調べてもらえますか？',
   },
 ];
 
+export const systems = [
+  {
+    id: 'factory',
+    label: '製造業',
+    name: '見積・生産管理',
+    headline: '納期を守って、利益を出せる？',
+    prompt:
+      '図面と見積依頼から材料費と加工費を集計。注文が決まれば、工場の空き時間に合わせて生産計画を組みます。',
+    measure: '見積もりにかかる日数、受注後の赤字件数、納期を守れた割合',
+    scope: '図面の読み取り、工程別の原価計算、販売管理・工場との連携',
+    message:
+      '見積依頼から原価計算、受注、生産計画までつなぎたいです。自社の図面や工程表で試す場合の費用と進め方を相談したいです。',
+  },
+  {
+    id: 'property',
+    label: '不動産業',
+    name: '反響・内見管理',
+    headline: '夜の問い合わせを、翌日の内見へ。',
+    prompt:
+      '問い合わせの文面から希望条件を拾い、空室だけを提案。お客様が選んだ日時を担当者の予定に入れ、内見後の連絡まで管理します。',
+    measure: '初回返信までの時間、内見予約率、内見後に連絡できた割合',
+    scope: '物件データの更新頻度、問い合わせ窓口の数、カレンダーとの連携',
+    message:
+      '問い合わせから物件提案、内見予約、追客まで自動化したいです。物件管理ソフトとの連携や担当者が確認する手順も相談したいです。',
+  },
+  {
+    id: 'stores',
+    label: '多店舗経営',
+    name: '全店の利益管理',
+    headline: '売れても、利益が残らない店は？',
+    prompt:
+      'レジと勤怠、在庫の数字を一つの画面へ。店ごとの人件費と欠品を見比べ、在庫を何点移すか、残業を何時間減らすか決められます。',
+    measure: '全店の営業利益、売り切れによる機会損失、残業代と配送費',
+    scope: '店舗数、レジと勤怠の種類、発注や在庫移動の承認ルール',
+    message:
+      '全店舗の売上、人件費、在庫をまとめて分析し、店舗間の在庫移動やシフトの改善につなげたいです。既存のレジや勤怠との連携から相談したいです。',
+  },
+  {
+    id: 'academy',
+    label: '新規事業',
+    name: '法人向けAI研修',
+    headline: '講師の教え方を、月額制のサービスに。',
+    prompt:
+      '営業研修の教材をもとに、AIがお客様役を務めます。練習への助言、企業ごとの受講管理、月額課金まで、御社のブランドで開発します。',
+    measure: '有料契約の継続率、受講者の利用頻度、AI利用料を引いた利益',
+    scope: '教材の量、音声対応、企業ごとの権限管理、決済・請求の仕組み',
+    message:
+      '自社の教材や専門知識を月額制のAIサービスにしたいです。利用企業への試験提供から、受講管理や決済機能の開発まで相談したいです。',
+  },
+] as const;
+
 export function findOption(id?: string | null) {
-  if (id === 'ai-check') return {
-    id, path: 'business' as const, message: 'AI導入診断を見て、試作の進め方と費用を相談したいです。',
-  };
+  if (id === 'ai-check')
+    return {
+      id,
+      path: 'business' as const,
+      message: 'AI導入診断を見て、試作の進め方と費用を相談したいです。',
+    };
   const office = [officeDesign, officeSupport, ...officeCases].find((item) => item.id === id);
   if (office) return { id: office.id, path: 'business' as const, message: office.message };
+  const system = systems.find((item) => item.id === id);
+  if (system) return { id: system.id, path: 'business' as const, message: system.message };
   const starter = starters.find((item) => item.id === id);
   if (starter) return { ...starter, path: 'business' as const };
   const proposal = findProject(id);

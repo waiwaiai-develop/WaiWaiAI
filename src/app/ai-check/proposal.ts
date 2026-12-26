@@ -2,6 +2,10 @@ import fontkit from '@pdf-lib/fontkit';
 import { PDFDocument, PDFName, PDFString, rgb, type PDFFont } from 'pdf-lib';
 import { origin } from '@/lib/site';
 import {
+  assumptions,
+  forPlan,
+  otherJobs,
+  outcome,
   assessment,
   extraReview,
   caution,
@@ -22,7 +26,7 @@ async function asset(path: string) {
   return response.arrayBuffer();
 }
 
-// A single A4 decision sheet. The fonts contain only the report's character set.
+// Two A4 sheets for approval. The fonts contain only the report's character set.
 export async function downloadProposal(plan: Plan, result: Estimate) {
   const pdf = await PDFDocument.create();
   pdf.registerFontkit(fontkit);
@@ -37,7 +41,7 @@ export async function downloadProposal(plan: Plan, result: Estimate) {
   pdf.setTitle(title);
   pdf.setAuthor('WaiWai AI 株式会社');
   pdf.setLanguage('ja-JP');
-  const page = pdf.addPage([595.28, 841.89]);
+  let page = pdf.addPage([595.28, 841.89]);
   const blue = rgb(0.0, 0.36, 0.72),
     ink = rgb(0.08, 0.13, 0.2),
     gray = rgb(0.26, 0.32, 0.39),
@@ -88,7 +92,7 @@ export async function downloadProposal(plan: Plan, result: Estimate) {
     width: 102,
     height: (102 * logo.height) / logo.width,
   });
-  text('AI導入診断    /    社内検討用', 241, 47, 10, bold, blue);
+  text('AI導入診断    /    社内検討用     1 / 2', 241, 47, 10, bold, blue);
   text(date, 445, 47, 10, regular, gray);
   rule(66);
   text(title, 41, 107, 24, bold);
@@ -180,6 +184,128 @@ export async function downloadProposal(plan: Plan, result: Estimate) {
     A: { Type: 'Action', S: 'URI', URI: PDFString.of(origin + '/booking?plan=ai-check') },
   });
   page.node.set(PDFName.of('Annots'), pdf.context.obj([pdf.context.register(link)]));
+  page = pdf.addPage([595.28, 841.89]);
+  page.drawImage(logo, {
+    x: 41,
+    y: height - 52,
+    width: 102,
+    height: (102 * logo.height) / logo.width,
+  });
+  text('AI導入診断    /    試作の稟議案     2 / 2', 235, 47, 10, bold, blue);
+  text(date, 445, 47, 10, regular, gray);
+  rule(66);
+  const system = forPlan(plan);
+  text('承認をお願いしたいこと', 41, 104, 21, bold);
+  paragraph(
+    job.title +
+      'について、現場で試す範囲を決め、開発費と運用費の見積もりを取ります。費用が発生する試作と本開発は別途承認を求めます。',
+    41,
+    129,
+    506,
+    11,
+  );
+  text('01    開発画面のイメージ', 41, 186, 14, bold, blue);
+  text('架空データでの表示例', 427, 186, 9, regular, gray);
+  page.drawRectangle({ x: 41, y: height - 346, width: 513, height: 142, color: pale });
+  const screen = (label: string, value: string, y: number) => {
+    text(label, 57, y, 10, bold, blue, 87);
+    text(value, 154, y, 10.5, regular, ink, 377);
+  };
+  screen('受付内容', job.demo.source, 230);
+  screen('判定', job.demo.draft, 253);
+  screen('確認すること', job.demo.flag, 276);
+  screen('操作', job.demo.action, 299);
+  screen('結果', job.demo.result, 322);
+  const inv = plan.investment;
+  if (system && inv) {
+    const a = outcome(inv);
+    text('02    投資の回収期間　／　開発例の仮予算', 41, 382, 14, bold, blue);
+    text(
+      '初期投資 ' + number(inv.initial) + '円　　追加運用費 月' + number(inv.running) + '円',
+      41,
+      408,
+      11,
+      bold,
+    );
+    text(system.source + '　月' + number(inv.gain) + '円', 41, 429, 10.5, regular, gray);
+    text(assumptions(system.id, inv), 41, 448, 10, regular, gray);
+    text(a.label, 41, 476, 17, bold, ink, 233);
+    text('初年度収支　' + number(a.year) + '円', 288, 476, 12, bold, ink);
+    paragraph(
+      '利益から追加運用費を引いた額が毎月続く想定。回収月数は切り上げ。上の画面例とは別の仮定で、人件費換算額は加算していません。',
+      41,
+      498,
+      510,
+      10,
+    );
+  } else {
+    text('02    予算を確定する前の確認事項', 41, 382, 14, bold, blue);
+    row(
+      '初期費用',
+      '設計・開発費に加えて、既存データの移行、社内テスト、担当者の研修費を確認します。',
+      412,
+    );
+    row(
+      '毎月の費用',
+      '利用者数と処理件数に応じたAI利用料のほか、保守と改修の費用を確認します。',
+      451,
+    );
+    row(
+      '費用対効果',
+      '短縮した時間の使い道を決め、実際に減らせる残業代や追加で見込める粗利を調べます。',
+      490,
+    );
+  }
+  rule(529);
+  text('03    導入の判断材料', 41, 559, 14, bold, blue);
+  row(
+    '現場で測る数字',
+    system?.metric ?? '作業時間、誤りの件数、担当者が修正した回数、実際に利用した人数',
+    586,
+  );
+  row(
+    'ほかの候補',
+    otherJobs(plan)
+      .map((o) => o.title)
+      .join('、'),
+    621,
+  );
+  row(
+    '確認方法',
+    '現場の責任者が導入前と試作後の数字を比べ、目標と予算を確認してから本開発の可否を決めます。',
+    658,
+  );
+  rule(700);
+  text('担当部署', 41, 732, 10.5, bold);
+  text('確認者', 244, 732, 10.5, bold);
+  text('確認日', 416, 732, 10.5, bold);
+  rule(757);
+  const uri = system ? origin + '/?case=' + system.id + '#demo' : origin + '/ai-check';
+  text(system ? '開発例をブラウザで試す  →' : 'AI導入診断を開く  →', 41, 792, 11, bold, blue);
+  text(uri, 41, 809, 9, regular, gray);
+  text('無料相談の日程を選ぶ  →', 413, 799, 11, bold, blue);
+  const demoLink = pdf.context.obj({
+    Type: 'Annot',
+    Subtype: 'Link',
+    Rect: [40, 26, 344, 70],
+    Border: [0, 0, 0],
+    A: { Type: 'Action', S: 'URI', URI: PDFString.of(uri) },
+  });
+  page.node.set(
+    PDFName.of('Annots'),
+    pdf.context.obj([
+      pdf.context.register(demoLink),
+      pdf.context.register(
+        pdf.context.obj({
+          Type: 'Annot',
+          Subtype: 'Link',
+          Rect: [407, 28, 556, 66],
+          Border: [0, 0, 0],
+          A: { Type: 'Action', S: 'URI', URI: PDFString.of(origin + '/booking?plan=ai-check') },
+        }),
+      ),
+    ]),
+  );
   const url = URL.createObjectURL(
     new Blob([new Uint8Array(await pdf.save())], { type: 'application/pdf' }),
   );

@@ -18,11 +18,20 @@ import {
   House,
   Calculator,
   NotebookPen,
+  ChartColumn,
+  GraduationCap,
   RotateCcw,
 } from 'lucide-react';
 import { leadEvent } from '@/lib/leadEvents';
 import { setCheckDraft } from '@/lib/checkDraft';
 import {
+  scenarioKey,
+  template,
+  assumptions,
+  forPlan,
+  investmentValid,
+  otherJobs,
+  outcome,
   assessment,
   extraReview,
   calculate,
@@ -54,6 +63,8 @@ const icons = {
   reply: MessagesSquare,
   reports: ClipboardCheck,
   sales: NotebookPen,
+  coaching: GraduationCap,
+  profit: ChartColumn,
 };
 const initial: Plan = { industry: 0, size: 1, job: 'orders', values: sampleFor('orders') };
 const storage = 'waiwai.check.plan.v1';
@@ -78,6 +89,7 @@ function restore(): Plan | undefined {
       industries[p.industry] &&
       typeof p.job === 'string' &&
       Object.hasOwn(jobs, p.job) &&
+      (!p.investment || investmentValid(p.investment)) &&
       keys.every((k) => typeof p.values[k] === 'string' && valid(k, p.values[k]))
     )
       return p;
@@ -156,6 +168,8 @@ function Report({
   const [status, setStatus] = useState<'ready' | 'saving' | 'error'>('ready');
   const [include, setInclude] = useState(true);
   const message = consultation(plan);
+  const system = forPlan(plan);
+  const inv = plan.investment;
   async function download() {
     setStatus('saving');
     try {
@@ -181,6 +195,9 @@ function Report({
           {item.title}
           <span>を見直す</span>
         </h1>
+        <p className={s.explain}>
+          社内稟議に使える2ページの提案書です。試算条件・画面例・導入計画をまとめました。
+        </p>
         <div className={s.tools}>
           <button
             type="button"
@@ -211,6 +228,11 @@ function Report({
           <h2>担当者が決めること</h2>
           <p>{item.human}</p>
           <Demo job={plan.job} />
+          {system && (
+            <a className={s.textLink} href={'/?case=' + system.id + '#demo'}>
+              {system.title}の画面を操作する <ArrowRight size={16} />
+            </a>
+          )}
         </div>
         <div className={s.summary}>
           <Totals result={result} />
@@ -229,6 +251,32 @@ function Report({
           </button>
         </div>
       </div>
+      {system && inv && (
+        <section className={s.invest}>
+          <h2>開発例で試した投資の回収期間</h2>
+          <p>
+            {system.source}が月{number(inv.gain)}円の場合
+          </p>
+          <p>{assumptions(system.id, inv)}</p>
+          <strong>{outcome(inv).label}</strong>
+          <p>
+            初期投資 {number(inv.initial)}円　追加の運用費 月{number(inv.running)}円
+          </p>
+          <small>架空の会社の仮予算です。診断で計算した人件費換算額は加算していません。</small>
+          <button className={s.textLink} onClick={edit}>
+            提案書に含めるか変更する <ArrowRight size={16} />
+          </button>
+        </section>
+      )}
+      <section className={s.related}>
+        <h2>一緒に見直せる業務</h2>
+        {otherJobs(plan).map((task) => (
+          <div key={task.title}>
+            <h3>{task.title}</h3>
+            <p>{task.system}</p>
+          </div>
+        ))}
+      </section>
       <div className={s.steps}>
         <h2>本開発を決める前に</h2>
         <p>{decision(plan, result)}</p>
@@ -292,6 +340,7 @@ export default function Check() {
   const [plan, setPlan] = useState(initial);
   const [step, setStep] = useState(1);
   const [errors, setErrors] = useState(false);
+  const [skipBudget, setSkipBudget] = useState(false);
   const [ready, setReady] = useState(false);
   const [expanded, setExpanded] = useState(false);
   const main = useRef<HTMLDivElement>(null);
@@ -308,11 +357,14 @@ export default function Check() {
       const stored = restore();
       if (stored && ['#result', '#consult', '#workload'].includes(location.hash)) {
         setPlan(stored);
+        setSkipBudget(false);
         setStep(location.hash === '#workload' ? 2 : 3);
         if (location.hash === '#consult')
           requestAnimationFrame(() => document.getElementById('consult')?.scrollIntoView());
       } else setStep(1);
     }
+    const start = template(new URLSearchParams(location.search).get('case'));
+    if (start) setPlan(start);
     recover();
     setReady(true);
     window.addEventListener('popstate', recover);
@@ -338,6 +390,7 @@ export default function Check() {
     setPlan({
       ...plan,
       industry: index,
+      investment: job === next && industry === index ? plan.investment : undefined,
       job: next,
       values: job === next ? values : { ...sampleFor(next), rate: values.rate },
     });
@@ -355,7 +408,9 @@ export default function Check() {
       document.getElementById('check-' + key)?.focus();
       return;
     }
-    save(plan);
+    const finalPlan = skipBudget ? { ...plan, investment: undefined } : plan;
+
+    save(finalPlan);
     setCheckDraft();
     leadEvent('check_result', 'ai-check', 'ai-check');
     go(3);
@@ -364,7 +419,7 @@ export default function Check() {
     <div className={s.page} ref={main}>
       {step === 3 && result ? (
         <Report
-          plan={plan}
+          plan={skipBudget ? { ...plan, investment: undefined } : plan}
           result={result}
           edit={() => go(2)}
           reset={() => {
@@ -372,6 +427,13 @@ export default function Check() {
             setCheckDraft();
             setExpanded(false);
             setPlan(initial);
+            setSkipBudget(false);
+            try {
+              sessionStorage.removeItem(scenarioKey);
+            } catch {
+              /* Storage is optional. */
+            }
+            history.replaceState(null, '', location.pathname);
             go(1);
           }}
         />
@@ -398,7 +460,7 @@ export default function Check() {
                 <p>
                   作業の件数と時間から、導入効果を試算。
                   <br className={s.desktop} />
-                  試す手順と費用の条件をまとめた
+                  開発する画面や導入手順をまとめた
                   <br className={s.desktop} />
                   社内提案書を作れます。
                 </p>
@@ -543,6 +605,22 @@ export default function Check() {
                     );
                   })}
                 </div>
+                {plan.investment && forPlan(plan) && (
+                  <div className={s.carry}>
+                    <label>
+                      <input
+                        type="checkbox"
+                        checked={!skipBudget}
+                        onChange={(e) => setSkipBudget(!e.target.checked)}
+                      />
+                      開発例で試した仮予算を提案書に含める
+                    </label>
+                    <small>
+                      初期投資 {number(plan.investment.initial)}円・追加運用費 月
+                      {number(plan.investment.running)}円。架空の試算として別に記載します。
+                    </small>
+                  </div>
+                )}
                 {result ? (
                   <div className={s.live} aria-live="polite">
                     <small>目標を達成すると</small>

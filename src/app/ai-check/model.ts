@@ -144,16 +144,53 @@ export const jobs = {
       result: '「初年度の予算と、導入予定の店舗数を教えていただけますか？」',
     },
   },
+  coaching: {
+    pain: '講師が毎回、受講者一人ずつに助言する',
+    title: '営業研修の個別指導',
+    unit: '練習',
+    sample: [320, 25, 6],
+    system: '講師の教材に沿ってAIが商談相手を演じ、受講者の返答に改善案を添えます。',
+    human: '採点基準と助言の内容を確認し、指導が必要な受講者を決めます。',
+    trial: '研修一回分の教材で練習画面を作り、講師とAIの評価が食い違う点を確認します。',
+    scale: '契約企業ごとに教材と練習履歴を分け、月額課金と受講者の管理を組み込みます。',
+    factors: '教材の種類、音声の有無、契約企業ごとの権限、決済と請求の方法',
+    demo: {
+      source: '商談相手　予算を超えています。',
+      draft: '受講者　それでは値引きします。',
+      flag: '金額が課題かを確認していません。',
+      action: '教材に沿った助言を表示',
+      result: '値引きする前に、どの部分がご予算に合わないか聞いてみましょう。',
+    },
+  },
+  profit: {
+    pain: '各店の売上と人件費、在庫を別々に集計する',
+    title: '店舗別の利益分析',
+    unit: '店舗別の集計',
+    sample: [150, 40, 10],
+    system: '各店の売上、勤怠、在庫をまとめ、欠品と残業代が利益に与える影響を計算します。',
+    human: '店舗ごとの必要数を確認し、在庫の移動やシフトの見直しを承認します。',
+    trial: '近隣の二店舗で試し、レジの売上や在庫数が実際の帳簿と合うか確認します。',
+    scale: '全店のレジ、勤怠と倉庫をつなぎ、店長が承認した移動案を出荷指示に反映します。',
+    factors: '店舗数、レジや勤怠の種類、商品の点数、店長の承認手順',
+    demo: {
+      source: '定番シャツ　駅前店で24点不足',
+      draft: '中央店に余裕あり。1点の粗利は2,500円。',
+      flag: '店舗間の送料は1回1,800円です。',
+      action: '全点が追加で売れた場合を試算',
+      result: '粗利60,000円から送料を引くと、月に58,200円の利益増になります。',
+    },
+  },
 } satisfies Record<string, Job>;
 
 export type JobId = keyof typeof jobs;
 export const industries: { name: string; tasks: JobId[] }[] = [
   { name: '製造・卸売', tasks: ['orders', 'quote', 'reports'] },
   { name: '不動産', tasks: ['homes', 'reply', 'sales'] },
-  { name: '小売・多店舗', tasks: ['stock', 'reply', 'orders'] },
+  { name: '小売・多店舗', tasks: ['profit', 'stock', 'reply', 'orders'] },
   { name: '建設・設備', tasks: ['reports', 'quote', 'orders'] },
   { name: '法人サービス', tasks: ['sales', 'quote', 'reply'] },
   { name: 'その他', tasks: ['reply', 'reports', 'sales', 'orders', 'quote', 'stock', 'homes'] },
+  { name: '新規事業', tasks: ['coaching', 'sales', 'reply'] },
 ];
 export const sizes = [
   {
@@ -199,7 +236,13 @@ export function calculate(values: Values) {
   return { current, target, minutes, monthly: Math.round(amount), yearly: Math.round(amount * 12) };
 }
 export type Estimate = NonNullable<ReturnType<typeof calculate>>;
-export type Plan = { industry: number; size: number; job: JobId; values: Values };
+export type Plan = {
+  industry: number;
+  size: number;
+  job: JobId;
+  values: Values;
+  investment?: Investment;
+};
 export const number = (n: number) => n.toLocaleString('ja-JP');
 export function duration(minutes: number) {
   const n = Math.abs(minutes);
@@ -254,4 +297,120 @@ export function consultation(p: Plan) {
       '分です。',
     '試作の進め方と、開発・運用にかかる費用を教えてください。',
   ].join('\n');
+}
+
+// Budget scenarios and work-time equivalents are never added together.
+export const sectors = [
+  {
+    id: 'factory',
+    industry: 0,
+    job: 'quote',
+    title: '見積・生産管理',
+    source: '追加で受注できる案件の月間粗利',
+    metric: '見積回答までの日数、失注した件数、納期を守れた割合',
+  },
+  {
+    id: 'property',
+    industry: 1,
+    job: 'homes',
+    title: '反響・内見管理',
+    source: '増えた成約から得られる月間粗利',
+    metric: '初回返信の早さ、内見予約率、成約件数',
+  },
+  {
+    id: 'stores',
+    industry: 2,
+    job: 'profit',
+    title: '全店の利益管理',
+    source: '在庫移動と残業削減による月間利益の増加',
+    metric: '全店の営業利益、欠品した日数、残業代と配送費',
+  },
+  {
+    id: 'academy',
+    industry: 6,
+    job: 'coaching',
+    title: '法人向けAI研修',
+    source: '月額売上から固定費とAI利用料を引いた額',
+    metric: '有料契約の継続率、練習回数、利用料を引いた利益',
+  },
+] as const;
+export type Investment = { initial: number; running: number; gain: number; basis?: number[] };
+export function investmentValid(value?: Investment): value is Investment {
+  return (
+    !!value &&
+    [value.initial, value.running, value.gain].every(
+      (n) => Number.isSafeInteger(n) && Math.abs(n) <= 1000000000,
+    ) &&
+    Array.isArray(value.basis) &&
+    value.basis.length === 4 &&
+    value.basis.every((n) => Number.isSafeInteger(n) && n >= 0 && n < 10000000) &&
+    value.initial > 0 &&
+    value.running >= 0
+  );
+}
+export function outcome({ initial, running, gain }: Investment) {
+  const net = gain - running;
+  const months = net > 0 ? Math.ceil(initial / net) : null;
+  return {
+    net,
+    months,
+    year: net * 12 - initial,
+    label: months === null ? 'この条件では回収できません' : number(months) + 'か月で回収',
+  };
+}
+export const scenarioKey = 'waiwai.scenario.v1';
+export function forPlan(plan: Plan) {
+  return sectors.find((s) => s.industry === plan.industry && s.job === plan.job);
+}
+export function otherJobs(plan: Plan) {
+  return industries[plan.industry].tasks
+    .filter((id) => id !== plan.job)
+    .slice(0, 2)
+    .map((id) => jobs[id]);
+}
+export function template(key: string | null) {
+  const sector = sectors.find((s) => s.id === key);
+  if (!sector) return;
+  let investment: Investment | undefined;
+  try {
+    const stored = JSON.parse(sessionStorage.getItem(scenarioKey) || 'null');
+    if (stored?.id === key && investmentValid(stored?.investment)) investment = stored.investment;
+  } catch {
+    /* A direct link and storage-free mode still provide industry defaults. */
+  }
+  return {
+    industry: sector.industry,
+    size: 1,
+    job: sector.job,
+    values: sampleFor(sector.job),
+    investment,
+  };
+}
+
+export function assumptions(id: string, investment: Investment) {
+  const [n, a, b, c] = investment.basis || [0, 0, 0, 0];
+  switch (id) {
+    case 'factory':
+      return !b
+        ? '納期を守れないため、追加の受注は見込みません。'
+        : '追加受注 月' + n + '件 × 1件の粗利' + number(b) + '円（' + a + '個を製造する場合）';
+    case 'property':
+      return !a
+        ? '希望に合う空室なし。追加の成約は見込みません。'
+        : '追加成約 月' + n + '件 × 1件の粗利' + number(a) + '円';
+    case 'stores':
+      return (
+        '在庫移動' +
+        a +
+        '点 × 粗利2,500円 − 送料' +
+        (a ? '1,800' : '0') +
+        '円 ＋ 残業削減' +
+        b +
+        '時間 × 1,800円'
+      );
+    default:
+      return (
+        a + '社 × 月額' + number(b) + '円 − 固定費18万円 − ' + a + '社 × ' + c + '人 × 利用料750円'
+      );
+  }
 }

@@ -43,7 +43,7 @@ export default function Footer() {
             />
             <div className="relative z-10 mx-auto max-w-[912px] px-5 py-10 sm:px-6 lg:px-0">
                 <div>
-                    <Link href="/" className="inline-flex">
+                    <Link prefetch={false} href="/" className="inline-flex">
                         <Image
                             src="/brand/logo-horizontal-dark.png"
                             width={760}
@@ -68,7 +68,7 @@ export default function Footer() {
                             <ul className="space-y-2.5" role="list">
                                 {group.links.map((link) => (
                                     <li key={`${group.title}-${link.label}`}>
-                                        <Link href={link.href} className="text-sm leading-5 text-slate-200 transition-colors hover:text-white">
+                                        <Link prefetch={false} href={link.href} className="text-sm leading-5 text-slate-200 transition-colors hover:text-white">
                                             {link.label}
                                         </Link>
                                     </li>
@@ -81,9 +81,9 @@ export default function Footer() {
                 <div className="mt-9 flex flex-col gap-4 border-t border-white/10 pt-6 text-xs text-slate-300 sm:flex-row sm:items-center sm:justify-between">
                     <p>© WaiWai AI, Inc. All Rights Reserved.</p>
                     <div className="flex flex-wrap gap-x-6 gap-y-2">
-                        <Link href="/privacy" className="hover:text-slate-200">Privacy</Link>
-                        <Link href="/terms" className="hover:text-slate-200">Terms</Link>
-                        <Link href="/commercial-act" className="hover:text-slate-200">Legal</Link>
+                        <Link prefetch={false} href="/privacy" className="hover:text-slate-200">Privacy</Link>
+                        <Link prefetch={false} href="/terms" className="hover:text-slate-200">Terms</Link>
+                        <Link prefetch={false} href="/commercial-act" className="hover:text-slate-200">Legal</Link>
                     </div>
                 </div>
             </div>

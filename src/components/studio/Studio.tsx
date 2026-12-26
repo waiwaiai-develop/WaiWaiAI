@@ -23,7 +23,9 @@ import { Estimate, Workflow, type RequestDraft } from '../voyage/Workflow';
 import Inquiry from '../voyage/Inquiry';
 import Examples from '../business/Showcase';
 import { findShowcase, type Showcase } from '@/data/showcase';
-import Lagoon from './Lagoon';
+import Cinema from './Cinema';
+import Systems from '../enterprise/Systems';
+import enterprise from '../enterprise/systems.module.css';
 import BusinessLab from '../business/BusinessLab';
 import { caseFor, findBusinessCase, type BusinessCase } from '@/data/businessCases';
 import { findIdea } from '@/data/ideas';
@@ -38,10 +40,10 @@ import { offers } from './offers';
 import s from './studio.module.css';
 
 const navigation = [
-  ['ai-office', 'AI社員'],
   ['demo', '開発例'],
+  ['ai-office', 'AI社員'],
+  ['/ai-check', 'AI導入診断'],
   ['services', 'サービス'],
-  ['salon', '自社開発実績'],
   ['process', '進め方・費用'],
   ['company', '会社概要'],
 ];
@@ -226,7 +228,7 @@ export default function Studio() {
           </a>
           <nav aria-label="メインナビゲーション">
             {navigation.map(([id, name]) => (
-              <a key={id} href={'#' + id}>
+              <a key={id} href={id.startsWith('/') ? id : '#' + id}>
                 {name}
               </a>
             ))}
@@ -249,45 +251,7 @@ export default function Studio() {
         </div>
       </header>
       <div>
-        <section id="top" className={s.hero}>
-          <h1>
-            <small>業務システムの受託開発・AI導入支援</small>
-            あなたの会社に、<em>AI社員を。</em>
-          </h1>
-          <p>
-            LINEやSlackで、在庫確認も日報作成も。
-            <br />
-            開発から導入後の改善まで、<wbr />お任せください。
-          </p>
-          <div className={s.actions}>
-            <button
-              className={s.primary}
-              aria-haspopup="dialog"
-              onClick={() => request('hero', inquiry)}
-            >
-              無料で相談する
-            </button>
-            <a href="#ai-office">AI社員を見る</a>
-          </div>
-          <div className={s.stage}>
-            <Lagoon />
-            <div className={s.art} data-shell="">
-              <Image
-                priority
-                unoptimized
-                src="/voyage/office-honu.webp"
-                width={1402}
-                height={1122}
-                alt="ガラスのホヌの甲羅に広がる、ヤシの木と働く人たちのオフィス"
-              />
-            </div>
-          </div>
-        </section>
-        <Office
-          contact={({ id, message }) =>
-            request('office', { topic: businessName, plan: id, message })
-          }
-        />
+        <Cinema />
         <div id="demo" tabIndex={-1} className={s.demo}>
           {showModel ? (
             <BusinessLab
@@ -307,7 +271,17 @@ export default function Studio() {
               contact={(sample) => request('workflow', project(sample))}
             />
           ) : (
-            <Gallery select={chooseExample} />
+            <>
+              <Systems
+                contact={({ id, message }) =>
+                  request('workflow', { topic: businessName, plan: id, message })
+                }
+              />
+              <details className={enterprise.more}>
+                <summary>注文書の読み取り、提案書の作成、商談練習のデモも見る</summary>
+                <Gallery select={chooseExample} />
+              </details>
+            </>
           )}
         </div>
         {(samplesOpen || (selection && job === demoIndex)) && (
@@ -344,6 +318,11 @@ export default function Studio() {
             </div>
           </section>
         )}
+        <Office
+          contact={({ id, message }) =>
+            request('office', { topic: businessName, plan: id, message })
+          }
+        />
         <Dive explore={() => setView({ kind: 'honu' })} />
         <section id="products">
           {legacy && (
@@ -495,7 +474,8 @@ export default function Studio() {
                 <BrandMessage />
               </h2>
               <p>
-                WaiWai AI 株式会社（WaiWaiAI）は、東京・渋谷で業務システムの受託開発とAI導入支援を行っています。ハワイ語で「豊かさ」を意味する社名には、事務作業を減らし、お客様と向き合う時間を増やしたいという思いを込めています。
+                WaiWai AI
+                株式会社（WaiWaiAI）は、東京・渋谷で業務システムの受託開発とAI導入支援を行っています。ハワイ語で「豊かさ」を意味する社名には、事務作業を減らし、お客様と向き合う時間を増やしたいという思いを込めています。
               </p>
               <a className={s.film} href="/company">
                 会社情報・代表紹介 <ArrowUpRight size={15} />
@@ -609,7 +589,7 @@ export default function Studio() {
             <nav className={s.menuList}>
               <h2 id="panel-title">メニュー</h2>
               {navigation.map(([id, label]) => (
-                <a key={id} href={'#' + id} onClick={close}>
+                <a key={id} href={id.startsWith('/') ? id : '#' + id} onClick={close}>
                   {label} <ArrowDown size={18} />
                 </a>
               ))}
