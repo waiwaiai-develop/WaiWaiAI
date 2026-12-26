@@ -19,6 +19,10 @@ export default function PageAssemblyStage({ children, header, footer }: PageAsse
   // The home page has its own fixed navigation and scroll-driven stage.
   if (pathname === '/voyage' || pathname === '/') return <main>{children}</main>;
 
+  if (pathname === '/ai-check') {
+    return <>{header}<main className="ww-pages flex-grow">{children}</main>{footer}</>;
+  }
+
   const content = reduceMotion ? (
     <main className="flex-grow">{children}</main>
   ) : (
