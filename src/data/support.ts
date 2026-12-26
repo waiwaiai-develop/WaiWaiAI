@@ -119,6 +119,9 @@ export const starters = [
 ];
 
 export function findOption(id?: string | null) {
+  if (id === 'ai-check') return {
+    id, path: 'business' as const, message: 'AI導入診断を見て、試作の進め方と費用を相談したいです。',
+  };
   const starter = starters.find((item) => item.id === id);
   if (starter) return { ...starter, path: 'business' as const };
   const proposal = findProject(id);

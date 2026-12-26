@@ -1,6 +1,8 @@
 import { findOption } from '@/data/support';
 
 type Stage =
+  | 'check_start'
+  | 'check_result'
   | 'idea_selected'
   | 'idea_demo'
   | 'project_selected'
@@ -11,6 +13,7 @@ type Stage =
   | 'booking_slot_selected'
   | 'generate_lead';
 export type Entry =
+  | 'ai-check'
   | 'ideas'
   | 'header'
   | 'hero'

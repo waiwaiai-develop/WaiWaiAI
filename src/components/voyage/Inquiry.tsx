@@ -170,7 +170,7 @@ export default function Inquiry({
               name="message"
               value={message}
               placeholder="例　毎日、注文書の入力に3時間かかります。自動化できますか？"
-              rows={findBusinessCase(plan) ? 5 : draft ? 4 : 3}
+              rows={plan === 'ai-check' ? 8 : findBusinessCase(plan) ? 5 : draft ? 4 : 3}
               required
               onChange={(e) => {
                 setMessage(e.target.value);

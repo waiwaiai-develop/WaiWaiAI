@@ -107,6 +107,9 @@ export default function ServicesPage() {
               <a href="/contact?service=consulting#contact-form">
                 AIの導入について相談する <ArrowRight size={16} />
               </a>
+              <a href="/ai-check">
+                作業時間を試算する（無料） <ArrowRight size={16} />
+              </a>
             </div>
           </div>
           <div className={s.prices}>

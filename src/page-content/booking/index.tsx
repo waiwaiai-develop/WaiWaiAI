@@ -1,5 +1,7 @@
 'use client';
 
+import { checkDraft } from '@/lib/checkDraft';
+
 import { useState, useEffect, useMemo } from 'react';
 import Link from 'next/link';
 import { findShowcase } from '@/data/showcase';
@@ -112,7 +114,7 @@ export default function BookingPageContent() {
     useEffect(() => {
         const option = findOption(new URLSearchParams(window.location.search).get('plan'));
         setPlan(option?.id);
-        if (option) setForm((current) => current.topic ? current : { ...current, topic: option.message });
+        if (option) setForm((current) => current.topic ? current : { ...current, topic: (option.id === 'ai-check' && checkDraft()) || option.message });
         const fetchSlots = async () => {
             setLoadingSlots(true);
             setSlotError('');
@@ -588,7 +590,7 @@ export default function BookingPageContent() {
                                             <textarea
                                                 id="topic"
                                                 name="topic"
-                                                rows={3}
+                                                rows={plan === 'ai-check' ? 8 : 3}
                                                 value={form.topic}
                                                 onChange={handleFormChange}
                                                 placeholder="例　見積もりの依頼が毎日50件ほど届き、当日中に返信できずにいます。"

@@ -104,11 +104,29 @@
 }
 .more {
   display: flex;
-  justify-content: flex-end;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+  justify-content: space-between;
   border-top: var(--rule);
   margin-top: 42px;
   padding-top: 19px;
 }
+.more .check {
+  display: block;
+  font-size: 15px;
+  padding: 8px 0;
+  line-height: 1.7;
+}
+.more .check b {
+  display: block;
+  font-size: clamp(16px, 1.5vw, 21px);
+  letter-spacing: -0.03em;
+  margin-bottom: 4px;
+  color: var(--ww-ink);
+  text-wrap: balance;
+}
+.check svg { display: inline; vertical-align: -2px; }
 .more a,
 .productLinks a {
   font-size: 14px;

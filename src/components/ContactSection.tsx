@@ -1,5 +1,7 @@
 'use client';
 
+import { checkDraft } from '@/lib/checkDraft';
+
 import { useEffect, useState } from 'react';
 import { ArrowUpRight, Waves } from 'lucide-react';
 import { businessName, findProject } from '@/data/proposals';
@@ -20,7 +22,7 @@ export default function ContactSection() {
     const option = findOption(params.get('plan'));
     const service = params.get('service');
     if (option) {
-      setDraft({ topic: pathName(option.path), message: option.message, plan: option.id });
+      setDraft({ topic: pathName(option.path), message: (option.id === 'ai-check' && checkDraft()) || option.message, plan: option.id });
     } else if (service && Object.hasOwn(serviceNames, service)) {
       const name = serviceNames[service as keyof typeof serviceNames];
       setServiceTitle(service === 'consulting' ? 'AI導入の相談' : name);

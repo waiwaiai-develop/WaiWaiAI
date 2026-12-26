@@ -45,6 +45,11 @@ export function Gallery({ select }: { select: (item: Showcase) => void }) {
         ))}
       </div>
       <div className={s.more}>
+        <a className={s.check} href="/ai-check">
+          <span><b>自社の仕事なら、月に何時間減らせる？</b>
+            無料のAI導入診断で試算する <ArrowRight size={16} />
+          </span>
+        </a>
         <a href="/cases">
           契約更新・在庫管理など、ほかの開発例 <ArrowUpRight size={17} />
         </a>
