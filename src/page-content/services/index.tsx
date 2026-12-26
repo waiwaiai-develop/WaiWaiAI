@@ -1,6 +1,5 @@
-import Image from 'next/image';
 import Link from 'next/link';
-import { ArrowDown, ArrowRight, ArrowUpRight, Plus, Waves } from 'lucide-react';
+import { ArrowDown, ArrowRight, ArrowUpRight, Plus } from 'lucide-react';
 import { quoteFactors, serviceNames } from '@/data/quoteFactors';
 import { fee, firstMeeting, options, paths } from '@/data/support';
 import Projects from './Projects';
@@ -8,7 +7,7 @@ import s from './services.module.css';
 
 const projects = {
   consulting:
-    'たとえば月に400件、1件15分の見積業務なら、毎月100時間かかります。確認を含めて1件5分に短縮できれば、月に約67時間をほかの仕事に使えます。こうした試算を業務ごとに行います。',
+    'たとえば月に400件、1件15分の見積業務なら、毎月100時間かかります。確認を含めて1件5分に短縮できれば、月に約67時間をほかの仕事に使えます。作業ごとに、このように計算します。',
   development:
     '社内の質問に答えるチャットなら、どの資料を読ませるか、どんな場合に担当者へ引き継ぐかを決めます。社内の開発チームに設計を引き継ぐこともできます。',
   automation:
@@ -19,41 +18,37 @@ const projects = {
 const projectKeys = Object.keys(projects) as Array<keyof typeof projects>;
 const services = [
   [
-    '業務の自動化',
-    '手作業を減らしたい',
-    '受注・見積もり・集計・社内検索',
+    '業務システムの受託開発',
+    '受注や在庫の管理を一本化したい',
+    '見積・受注・在庫・出荷管理',
     '/services?plan=sales#projects',
   ],
   [
-    '新サービスの開発',
-    '自社のアプリを販売したい',
-    '企画・試作・会員管理・決済・公開',
+    '会員制Webサービスの開発',
+    '月額制のサービスを始めたい',
+    '接客支援・営業研修・会員管理・決済',
     '/services?plan=product#projects',
   ],
   [
-    'AI導入コンサルティング',
-    '何から始めるか相談したい',
-    '費用対効果の試算・ツール選び・研修',
+    'AI導入支援',
+    'AIを現場で使い続けられるようにしたい',
+    'AI社員の設計・チャット連携・運用支援',
     '#consulting',
+  ],
+  [
+    '開発の自動化',
+    '社内の改修依頼にもっと早く応えたい',
+    '修正案・自動テスト・確認用の画面',
+    '#development-flow',
   ],
 ];
 
 export default function ServicesPage() {
   return (
     <div className={s.page}>
-      <header className={s.hero}>
-        <Image priority unoptimized fill alt="" src="/voyage/breeze.webp" className={s.coast} />
-        <div className={s.inner}>
-          <p className={s.label}>
-            <Waves size={26} strokeWidth={1.3} /> Services &amp; Fees
-          </p>
-          <h1>サービスと料金</h1>
-          <p>
-            初回はオンラインで60分、無料でご相談いただけます。
-            <br />
-            ご依頼の内容に合わせて、費用と納期を個別にお見積もりします。
-          </p>
-        </div>
+      <header className="ww-intro">
+        <h1>サービスと料金</h1>
+        <p>初回のオンライン相談は60分、無料です。<br />ご依頼の内容に合わせて、費用と納期をお見積もりします。</p>
       </header>
       <div className={s.inner}>
         <nav className={s.list} aria-label="サービスと料金の比較">
@@ -94,17 +89,17 @@ export default function ServicesPage() {
       <div className={s.details}>
         <article id="consulting" className={s.inner}>
           <div className={s.story}>
-            <p className={s.label}>03　/　Consulting &amp; training</p>
-            <h2>AI導入コンサルティング</h2>
-            <h3>費用対効果を比べて、取り組む順番を決めます。</h3>
+            <p className={s.label}>03　/　AI consulting</p>
+            <h2>AI導入支援</h2>
+            <h3>AI社員に任せる仕事を、現場の方と一緒に決めます。</h3>
             <p>
-              現場の方に普段の手順を伺い、作業ごとにかかる時間と件数を調べます。自動化した場合の費用と短縮できる時間を一覧にして、比較できる形でお渡しします。
+              「商談のあと、日報を書く時間がない」。そんなときは、LINE WORKSに送ったメモから日報を作り、確認後に顧客台帳まで更新する仕組みを試します。導入後も、使われなかった理由を聞き、入力項目や回答の内容を見直します。
             </p>
             <p className={s.result}>
-              初回相談は無料です。調査・分析の費用は、対象の部署数、業務の数、打ち合わせの頻度に応じてお見積もりします。調査だけのご依頼も承ります。
+              初回相談は無料です。AIコンサルティングのみのご依頼も承ります。調査する部署の数、システムの連携先、研修や改善の頻度に応じて個別にお見積もりします。
             </p>
             <div className={s.actions}>
-              <a href="/contact?service=consulting#contact-form">
+              <a href="/contact?plan=office-support#contact-form">
                 AIの導入について相談する <ArrowRight size={16} />
               </a>
               <a href="/ai-check">
@@ -113,6 +108,16 @@ export default function ServicesPage() {
             </div>
           </div>
           <div className={s.prices}>
+            <details>
+              <summary>AI社員とチャットの連携 <Plus size={19} /></summary>
+              <p>LINE公式アカウント・LINE WORKS・Slackから在庫の確認や日報作成を頼めます。今の契約や権限を確認し、出荷や社外への送信など、人の承認が必要な操作を決めます。</p>
+              <a href="/#ai-office">AI社員の開発例を見る <ArrowRight size={16} /></a>
+            </details>
+            <details>
+              <summary>AIオフィスのデザイン <Plus size={19} /></summary>
+              <p>担当ごとの進み具合や、確認を待っている仕事を一覧にします。部屋のレイアウト、キャラクターの人数や動き、仕事の表示方法に応じてお見積もりします。</p>
+              <a href="/contact?plan=office-design#contact-form">AIオフィスを相談する <ArrowRight size={16} /></a>
+            </details>
             {projectKeys.map((key) => (
               <details key={key}>
                 <summary>
@@ -126,6 +131,39 @@ export default function ServicesPage() {
                 </a>
               </details>
             ))}
+          </div>
+        </article>
+        <article id="development-flow" className={s.inner}>
+          <div className={s.story}>
+            <p className={s.label}>04　/　Development</p>
+            <h2>開発の自動化</h2>
+            <h3>Slackで頼んだ修正を、画面で確認できます。</h3>
+            <p>
+              社内ツールの小さな改修依頼が、何週間もたまっていませんか。今お使いの開発環境に、AIが修正案を作り、テストを実行する仕組みを組み込みます。
+            </p>
+            <p className={s.result}>
+              初回相談は無料です。環境の構築と保守は個別見積もりです。対象システムの数、既存のテストの有無、承認手順、確認環境の構成で費用が変わります。
+            </p>
+            <div className={s.actions}>
+              <a href="/contact?plan=office-dev#contact-form">
+                開発の自動化を相談する <ArrowRight size={16} />
+              </a>
+            </div>
+          </div>
+          <div className={s.prices}>
+            <h3>例　受注一覧に「未出荷のみ」を追加</h3>
+            <div className={s.option}>
+              <strong>1　Slackで依頼</strong>
+              <p>営業担当が希望を書き込むと、AIが修正箇所を探し、運用中のシステムとは別の場所でプログラムを変更します。</p>
+            </div>
+            <div className={s.option}>
+              <strong>2　自動でテスト</strong>
+              <p>未出荷の注文だけが残るか、絞り込みを解除すると全件に戻るかを確認します。失敗した場合は原因と該当箇所を開発担当に知らせます。</p>
+            </div>
+            <div className={s.option}>
+              <strong>3　人が確認して公開</strong>
+              <p>営業担当が確認用の画面を操作し、開発担当は変更点とテスト結果を確認。責任者が承認してから本番に反映します。</p>
+            </div>
           </div>
         </article>
         {paths.map((path, i) => (
@@ -183,14 +221,14 @@ export default function ServicesPage() {
           </h2>
           <div>
             <p>
-              作りたいアプリのことも、今お使いのシステムのことも、代表の久保田が伺います。初回はオンラインで60分、無料です。
+              新規開発から、今お使いのシステムへのAI導入まで、代表の久保田がご相談を承ります。初回はオンラインで60分、無料です。
             </p>
             <div className={s.actions}>
               <a href="/booking">
                 無料相談を予約 <ArrowUpRight size={16} />
               </a>
               <Link href="/#demo">
-                業務デモを試す <ArrowRight size={16} />
+                開発例を見る <ArrowRight size={16} />
               </Link>
             </div>
           </div>

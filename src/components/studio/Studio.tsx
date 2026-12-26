@@ -8,7 +8,6 @@ import {
   ArrowUpRight,
   ArrowDown,
   CalendarDays,
-  Check,
   FileDown,
   Menu,
   Plus,
@@ -20,7 +19,6 @@ import {
 import { businessName, proposals, findProject, type Project } from '@/data/proposals';
 import { casesData } from '@/data/casesData';
 import { leadEvent, type Entry } from '@/lib/leadEvents';
-import BrandMessage from '../BrandMessage';
 import { Estimate, Workflow, type RequestDraft } from '../voyage/Workflow';
 import Inquiry from '../voyage/Inquiry';
 import Examples from '../business/Showcase';
@@ -33,30 +31,33 @@ import IdeaGallery from './IdeaGallery';
 import Honu from './Honu';
 import FireShow from '../fire/FireShow';
 import Dive from './Dive';
+import Office from './Office';
+import BrandMessage from '../BrandMessage';
 import { Gallery, Salon } from './Examples';
 import { offers } from './offers';
 import s from './studio.module.css';
 
 const navigation = [
-  ['services', 'サービス'],
+  ['ai-office', 'AI社員'],
   ['demo', '開発例'],
+  ['services', 'サービス'],
+  ['salon', '自社開発実績'],
   ['process', '進め方・費用'],
-  ['faq', 'よくある質問'],
   ['company', '会社概要'],
 ];
 const defaultJob = proposals.findIndex((p) => p.id === 'sales');
 const questions = [
   [
-    '仕様書がなくても相談できますか？',
-    'はい。新サービスなら「誰に、何を提供したいか」、社内の仕事なら「何に時間がかかるか」をお聞かせください。どこにAIを使うのがよいかも一緒に考えます。',
+    '仕様書がなくても見積もりを頼めますか？',
+    'はい。今の作業手順や利用人数、使っているソフトを伺い、費用の目安をお伝えします。正式なお見積もりは、必要な機能や連携先を確認してからお出しします。',
   ],
   [
-    '導入効果の調査だけ頼めますか？',
-    'はい。現場で仕事の手順と件数を調べ、導入費と削減できる時間を比較します。今のソフトの設定変更だけで済む場合は、その方法をお伝えします。調査費用は事前にお見積もりします。',
+    'どのくらい時間が減るか、調べるだけでも頼めますか？',
+    'はい。今の作業時間や件数を調べ、どれくらい時間が減りそうか、費用はいくらかをお伝えします。今のソフトの設定変更だけで済む場合は、その方法をお伝えします。調査費用は事前にお見積もりします。',
   ],
   [
-    '今使っているシステムと連携できますか？',
-    'ソフト名と、やり取りしたいデータを教えてください。直接連携できるかを確認し、難しい場合はファイルを使った取り込みなどをご提案します。',
+    '今のソフトはそのまま使えますか？',
+    'ソフト名と、そこに何を入力しているかを教えてください。自動で入力できるか、まとめてファイルから取り込めるかを調べます。',
   ],
   [
     '顧客情報や社内資料は、どう扱いますか？',
@@ -77,51 +78,6 @@ const project = (item: Project | BusinessCase | Showcase) => ({
   plan: item.id,
   message: item.message,
 });
-
-function Waterline() {
-  return (
-    <svg className={s.wave} aria-hidden="true" viewBox="0 0 1440 130" preserveAspectRatio="none">
-      <defs>
-        <linearGradient id="sea-line">
-          <stop stopColor="#25b6bc" />
-          <stop offset=".52" stopColor="#7bcbe8" />
-          <stop offset="1" stopColor="#24b995" />
-        </linearGradient>
-      </defs>
-      {Array.from({ length: 17 }, (_, i) => (
-        <path
-          key={i}
-          fill="none"
-          stroke="url(#sea-line)"
-          opacity={0.29 - i * 0.009}
-          strokeWidth=".82"
-          d={
-            'M-50 ' +
-            (19 + i * 5) +
-            ' C270 ' +
-            (114 + i * 3) +
-            ' 540 ' +
-            (129 - i * 2) +
-            ' 820 ' +
-            (77 + i * 2) +
-            ' S1260 ' +
-            (-30 + i * 7) +
-            ' 1510 ' +
-            (42 + i * 5)
-          }
-        />
-      ))}
-    </svg>
-  );
-}
-function Kicker({ children }: { children: string }) {
-  return (
-    <div className={s.kicker}>
-      <Waves size={21} />
-      {children}
-    </div>
-  );
-}
 
 export default function Studio() {
   const [view, setView] = useState<View | null>(null);
@@ -264,7 +220,7 @@ export default function Studio() {
               src="/logo-horizontal.png"
               width={720}
               height={149}
-              sizes="190px"
+              sizes="134px"
               alt="WaiWai AI"
             />
           </a>
@@ -280,7 +236,7 @@ export default function Studio() {
             aria-haspopup="dialog"
             onClick={() => request('header', inquiry)}
           >
-            無料相談 <ArrowUpRight size={17} />
+            無料相談
           </button>
           <button
             className={s.menu}
@@ -294,25 +250,27 @@ export default function Studio() {
       </header>
       <div>
         <section id="top" className={s.hero}>
-          <Lagoon />
-          <Waterline />
-          <div className={s.heroGrid}>
-            <div className={s.lead}>
-              <p className={s.eyebrow}>
-                <Waves size={26} strokeWidth={1.8} />
-                AIシステム開発・コンサルティング
-              </p>
-              <h1>
-                <BrandMessage />
-              </h1>
-              <p className={s.body}>
-                業務を自動化する社内システムも、
-                <br />
-                自社ブランドで販売するAIアプリも、
-                <br />
-                企画から一緒につくります。
-              </p>
-            </div>
+          <h1>
+            <small>業務システムの受託開発・AI導入支援</small>
+            あなたの会社に、<em>AI社員を。</em>
+          </h1>
+          <p>
+            LINEやSlackで、在庫確認も日報作成も。
+            <br />
+            開発から導入後の改善まで、<wbr />お任せください。
+          </p>
+          <div className={s.actions}>
+            <button
+              className={s.primary}
+              aria-haspopup="dialog"
+              onClick={() => request('hero', inquiry)}
+            >
+              無料で相談する
+            </button>
+            <a href="#ai-office">AI社員を見る</a>
+          </div>
+          <div className={s.stage}>
+            <Lagoon />
             <div className={s.art} data-shell="">
               <Image
                 priority
@@ -322,33 +280,14 @@ export default function Studio() {
                 height={1122}
                 alt="ガラスのホヌの甲羅に広がる、ヤシの木と働く人たちのオフィス"
               />
-              <i />
-              <i />
-              <i />
-            </div>
-            <div className={s.heroActions}>
-              <div className={s.buttons}>
-                <button
-                  className={s.primary}
-                  aria-haspopup="dialog"
-                  onClick={() => request('hero', inquiry)}
-                >
-                  開発者に相談する <ArrowRight size={20} />
-                </button>
-                <a className={s.link} href="#demo">
-                  開発例を見る <ArrowDown size={17} />
-                </a>
-              </div>
-              <small>
-                <Check size={16} /> 初回60分無料 <Check size={16} /> 企画書・仕様書は不要
-              </small>
             </div>
           </div>
-          <a className={s.scrollCue} href="#services" aria-label="サービスへスクロール">
-            Scroll <ArrowDown size={15} />
-          </a>
         </section>
-        <Dive explore={() => setView({ kind: 'honu' })} />
+        <Office
+          contact={({ id, message }) =>
+            request('office', { topic: businessName, plan: id, message })
+          }
+        />
         <div id="demo" tabIndex={-1} className={s.demo}>
           {showModel ? (
             <BusinessLab
@@ -382,7 +321,7 @@ export default function Studio() {
                 <summary>
                   見積書の作成・返品対応・美容室の接客を試す <Plus size={18} />
                 </summary>
-                <Kicker>機能サンプル</Kicker>
+                <strong>機能サンプル</strong>
                 <div style={{ position: 'relative', paddingTop: 36 }}>
                   <Workflow
                     contact={(draft) => request('workflow', draft)}
@@ -405,6 +344,7 @@ export default function Studio() {
             </div>
           </section>
         )}
+        <Dive explore={() => setView({ kind: 'honu' })} />
         <section id="products">
           {legacy && (
             <IdeaGallery
@@ -426,12 +366,11 @@ export default function Studio() {
         <section id="process" className={s.process}>
           <div className={s.inner}>
             <div className={s.starter}>
-              <Kicker>Process &amp; fees</Kicker>
               <h2>進め方と費用</h2>
               <p>
-                試作品を使ってから、
+                現場で試作品を使ってから、
                 <br />
-                本開発を発注するか決められます。
+                本開発に進むか決められます。
               </p>
               <div className={s.advisor}>
                 <Image
@@ -447,7 +386,7 @@ export default function Studio() {
                   <strong>久保田 慧</strong>
                 </div>
               </div>
-              <p>初回のご相談から設計、開発まで私が担当します。</p>
+              <p>開発を担当する久保田に直接ご相談いただけます。メールだけのご相談も承ります。</p>
               <a className={s.link} href={booking}>
                 <CalendarDays size={18} /> 無料相談を予約する <ArrowUpRight size={16} />
               </a>
@@ -458,10 +397,10 @@ export default function Studio() {
                   <b>01</b>
                   <div>
                     <h3>
-                      オンライン相談<span>初回60分無料</span>
+                      ご相談<span>オンラインは初回60分無料</span>
                     </h3>
                     <p>
-                      作りたいサービスや、手間のかかる仕事を教えてください。最初に試す機能と、費用・期間の目安をお伝えします。
+                      「在庫を確認するたびに倉庫に電話している」など、今の業務で困っていることをお聞かせください。解決方法と費用、納期の目安をお伝えします。
                     </p>
                   </div>
                 </li>
@@ -469,10 +408,10 @@ export default function Studio() {
                   <b>02</b>
                   <div>
                     <h3>
-                      試作と検証<span>有料</span>
+                      試作・検証<span>有料</span>
                     </h3>
                     <p>
-                      試作品を現場や見込み客に使ってもらいます。作業時間はどれだけ減ったか、有料でも使いたいか。結果をまとめてお渡しします。
+                      在庫管理なら、まずは一つの倉庫に絞って在庫照会の画面を作ります。ほかの注文で取り置いた分を除いて、いま出荷できる数が合うかを確かめます。
                     </p>
                   </div>
                 </li>
@@ -480,19 +419,20 @@ export default function Studio() {
                   <b>03</b>
                   <div>
                     <h3>
-                      本開発と運用<span>有料</span>
+                      開発・導入・保守<span>有料</span>
                     </h3>
                     <p>
-                      試作で分かった改善点を反映し、社内での利用開始やアプリの販売開始まで担当します。公開後の保守や機能追加も承ります。
+                      試作の結果をもとに、対象の倉庫や必要な機能を決めて開発します。データの移行や社員向けの操作説明、導入後の保守・改修も承ります。
                     </p>
                   </div>
                 </li>
               </ol>
-              <h3>試作と本開発は、それぞれ個別見積もりです。</h3>
+              <h3>費用はどこで変わりますか？</h3>
               <p>
-                費用は、
-                {selected?.factors ?? '開発する機能の数、既存システムとの連携、データ整備の範囲'}
-                によって変わります。保守費とAIの利用料も分けてお伝えします。
+                {selected
+                  ? `開発費は、${selected.factors}によって変わります。`
+                  : '在庫を毎朝Excelから取り込む場合と、受注のたびに販売管理システムと連携して更新する場合では、開発にかかる日数が変わります。'}
+                試作費と本開発の費用は別々にお見積もりします。保守費やAIの利用料など、毎月かかる費用もお伝えします。
               </p>
               <div className={s.priceActions}>
                 <button
@@ -504,7 +444,7 @@ export default function Studio() {
                   費用と納期を相談する <ArrowUpRight size={17} />
                 </button>
                 <a className={s.link} href="/services">
-                  サービス別の見積もり条件 <ArrowRight size={17} />
+                  料金の決まり方を見る <ArrowRight size={17} />
                 </a>
               </div>
             </div>
@@ -513,7 +453,6 @@ export default function Studio() {
         <section className={s.faq} id="faq">
           <div className={s.inner}>
             <div>
-              <Kicker>FAQ</Kicker>
               <h2>よくある質問</h2>
             </div>
             <div>
@@ -552,16 +491,16 @@ export default function Studio() {
           </div>
           <div className={s.inner}>
             <div>
-              <Kicker>About us</Kicker>
               <h2>
-                WaiWaiは、ハワイ語で
-                <br />
-                「豊かさ」。
+                <BrandMessage />
               </h2>
               <p>
-                書類に向き合う時間が減り、お客様と話せる時間が増える。教室でしか伝えられなかった技術が、遠くの人にも届く。AIを使って、そんな豊かさを増やしたいと考えています。
+                WaiWai AI 株式会社（WaiWaiAI）は、東京・渋谷で業務システムの受託開発とAI導入支援を行っています。ハワイ語で「豊かさ」を意味する社名には、事務作業を減らし、お客様と向き合う時間を増やしたいという思いを込めています。
               </p>
-              <a className={s.film} href="/voyage">
+              <a className={s.film} href="/company">
+                会社情報・代表紹介 <ArrowUpRight size={15} />
+              </a>
+              <a className={s.fireLink} href="/voyage">
                 <Play size={15} fill="currentColor" />
                 ホヌと海を旅する <ArrowUpRight size={15} />
               </a>
@@ -596,10 +535,9 @@ export default function Studio() {
         <section className={s.end}>
           <div className={s.inner}>
             <div>
-              <Kicker>Contact</Kicker>
-              <h2>何をつくるか、一緒に考えます。</h2>
+              <h2>システム開発・AI導入のご相談</h2>
               <p>
-                「注文が増えて入力が追いつかない」「研修をアプリで販売したい」。そんな一言から、最初に試すことと費用の目安をお伝えします。
+                「今の販売管理ソフトを使って、LINEから在庫を調べられますか？」など、やりたいことをお聞かせください。開発担当の久保田が、実現方法と費用の目安をメールでお答えします。
               </p>
             </div>
             <div>
@@ -632,13 +570,16 @@ export default function Studio() {
             />
           </a>
           <nav aria-label="フッター">
-            <a href="/services">サービス一覧</a>
+            <a href="/company">会社概要</a>
+            <a href="/services">サービス・料金</a>
             <a href="/cases">開発例一覧</a>
+            <a href="#faq">よくある質問</a>
             <a href="/services#learn">AI家庭教師</a>
             <a href="/services#rescue">AIレスキュー</a>
             <Link href="/blog" prefetch={false}>
               ブログ
             </Link>
+            <a href="/contact">お問い合わせ</a>
             <a href="/privacy">プライバシーポリシー</a>
             <a href="/commercial-act">特商法表記</a>
           </nav>
@@ -688,8 +629,7 @@ export default function Studio() {
           )}
           {view?.kind === 'inquiry' && (
             <>
-              <Kicker>Contact</Kicker>
-              <h2 id="panel-title">開発者に無料相談</h2>
+              <h2 id="panel-title">システム開発・AI導入のご相談</h2>
               <div className={s.introduction}>
                 <Image
                   className={s.portrait}
@@ -700,7 +640,7 @@ export default function Studio() {
                   alt="代表 久保田 慧"
                 />
                 <p>
-                  担当エンジニアの久保田です。進め方と費用の目安を、オンラインかメールでお伝えします。
+                  仕様書は不要です。改善したい業務をお聞かせください。開発担当の久保田が、進め方と費用の目安をメールでお答えします。
                 </p>
               </div>
             </>
@@ -712,7 +652,7 @@ export default function Studio() {
               reserve={(plan) => (
                 <a className={s.book} href={plan ? '/booking?plan=' + plan : '/booking'}>
                   <CalendarDays size={17} />
-                  日程を選んで予約する（60分）
+                  オンライン相談を予約（初回60分無料）
                   <ArrowUpRight size={15} />
                 </a>
               )}

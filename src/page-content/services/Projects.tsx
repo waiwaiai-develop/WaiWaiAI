@@ -51,7 +51,7 @@ export default function Projects() {
   return (
     <section id="projects" className={s.enterprise} aria-labelledby="enterprise-heading">
       <div className={s.inner}>
-        <p className={s.label}>{product ? '02　/　新サービスの開発' : '01　/　業務の自動化'}</p>
+        <p className={s.label}>{product ? '02　/　会員制Webサービスの開発' : '01　/　業務システムの受託開発'}</p>
         <h2 id="enterprise-heading">開発の流れと費用</h2>
         <div role="group" aria-label="開発テーマを選ぶ" className={s.switcher}>
           {projects.map(({ id }, i) => (
@@ -75,7 +75,7 @@ export default function Projects() {
             </a>
             <h4>{product ? '販売後に見る数字' : '導入前後で比べる数字'}</h4>
             <p>{proposal.measure}</p>
-            <h4>本開発に進む判断基準</h4>
+            <h4>開発を続けるかどうかの判断材料</h4>
             <p>{proposal.gate}</p>
             <a
               href={'/briefs/' + proposal.id + '.pdf'}

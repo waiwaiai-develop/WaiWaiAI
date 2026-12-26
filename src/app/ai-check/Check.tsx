@@ -292,6 +292,7 @@ export default function Check() {
   const [plan, setPlan] = useState(initial);
   const [step, setStep] = useState(1);
   const [errors, setErrors] = useState(false);
+  const [ready, setReady] = useState(false);
   const [expanded, setExpanded] = useState(false);
   const main = useRef<HTMLDivElement>(null);
   const moving = useRef(false);
@@ -313,6 +314,7 @@ export default function Check() {
       } else setStep(1);
     }
     recover();
+    setReady(true);
     window.addEventListener('popstate', recover);
     return () => window.removeEventListener('popstate', recover);
   }, []);
@@ -434,6 +436,7 @@ export default function Check() {
                   <label>
                     業種
                     <select
+                      disabled={!ready}
                       value={industry}
                       onChange={(e) => {
                         const i = +e.target.value;
@@ -452,6 +455,7 @@ export default function Check() {
                   <label>
                     従業員数
                     <select
+                      disabled={!ready}
                       value={size}
                       onChange={(e) => setPlan({ ...plan, size: +e.target.value })}
                     >
@@ -464,7 +468,7 @@ export default function Check() {
                     <ChevronDown size={16} />
                   </label>
                 </div>
-                <fieldset className={s.options}>
+                <fieldset className={s.options} disabled={!ready}>
                   <legend className="sr-only">今、手間がかかる作業</legend>
                   {choices.map((id) => {
                     const Icon = icons[id];
@@ -549,7 +553,7 @@ export default function Check() {
                 )}
               </>
             )}
-            <button className="ww-action" type="submit">
+            <button className="ww-action" type="submit" disabled={!ready}>
               {step === 1 ? '件数と時間を入力する' : '診断結果と導入案を見る'}
               <ArrowRight size={18} />
             </button>

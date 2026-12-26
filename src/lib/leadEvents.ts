@@ -13,6 +13,7 @@ type Stage =
   | 'booking_slot_selected'
   | 'generate_lead';
 export type Entry =
+  | 'office'
   | 'ai-check'
   | 'ideas'
   | 'header'

@@ -1,3 +1,4 @@
+import { officeCases, officeDesign, officeSupport } from './office';
 import { findShowcase } from './showcase';
 import { findBusinessCase } from './businessCases';
 import { findIdea } from './ideas';
@@ -101,20 +102,20 @@ export function fee(option: SupportOption) {
 export const starters = [
   {
     id: 'automation',
-    label: '業務の自動化',
+    label: '手入力を減らしたい',
     message:
-      '社内の手作業を減らしたいです。今使っているソフトと連携して、どこまで自動化できるか相談したいです。',
+      '同じ内容を何度も入力しています。今使っているソフトのまま、手入力を減らせますか？',
   },
   {
     id: 'application',
-    label: 'アプリ開発',
+    label: '業務システム開発',
     message:
-      '自社のノウハウを使ったアプリを販売したいです。企画と試作にかかる費用と期間を教えてください。',
+      'Excelで管理している受注と在庫を、営業と倉庫で共有できるようにしたいです。開発にかかる費用と期間を教えてください。',
   },
   {
     id: 'consulting',
     label: 'AI導入',
-    message: 'どの業務にAIを使うと費用に見合う効果が出るか、調査から相談したいです。',
+    message: '今の仕事のどこにAIを使えるか知りたいです。かかる費用と、どのくらい時間が減るかを調べてもらえますか？',
   },
 ];
 
@@ -122,6 +123,8 @@ export function findOption(id?: string | null) {
   if (id === 'ai-check') return {
     id, path: 'business' as const, message: 'AI導入診断を見て、試作の進め方と費用を相談したいです。',
   };
+  const office = [officeDesign, officeSupport, ...officeCases].find((item) => item.id === id);
+  if (office) return { id: office.id, path: 'business' as const, message: office.message };
   const starter = starters.find((item) => item.id === id);
   if (starter) return { ...starter, path: 'business' as const };
   const proposal = findProject(id);
